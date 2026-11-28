@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Тени Забытых — карточная игра (16+)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background-color: #050308;
+    color: #e0d8f0; 
+    min-height: 100vh; 
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; 
+    position: relative;
+  }
+
+  /* ФОНЫ */
+  .menu-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+    background: radial-gradient(circle at 50% 30%, #1a0a2e 0%, #050308 70%);
+    transition: opacity 0.5s ease-in-out;
+  }
+  .menu-fog {
+    position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(60, 20, 100, 0.2) 0%, transparent 60%);
+    animation: fogMove 30s infinite alternate ease-in-out;
+    z-index: -1; pointer-events: none;
+  }
+  
+  /* 3D СТАТУИ */
+  .statue-container {
+    position: absolute; bottom: 0; width: 200px; height: 500px; z-index: -1; 
+    display: flex; flex-direction: column; align-items: center;
+    transition: opacity 1s ease-in-out;
+  }
+  .statue-container.left { left: 2%; }
+  .statue-container.right { right: 2%; transform: scaleX(-1); }
+  
+  .statue-body {
+    width: 140px; height: 400px; 
+    background: linear-gradient(to right, #111 0%, #3a3f47 20%, #222 50%, #111 100%);
+    border-radius: 60px 60px 0 0;
+    position: relative;
+    box-shadow: inset 0 0 30px #000, 10px 0 30px rgba(0,0,0,0.8);
+  }
+  .statue-hood {
+    position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+    width: 110px; height: 110px;
+    background: radial-gradient(circle at 50% 80%, #222, #050505);
+    border-radius: 50% 50% 20% 20%;
+    box-shadow: inset 0 0 20px #000, 0 10px 20px rgba(0,0,0,0.8);
+    z-index: 2;
+  }
+  .statue-shield {
+    position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 160px;
+    background: linear-gradient(135deg, #2a2e35, #0a0a0a);
+    border: 4px solid #444; border-radius: 10px 10px 50% 50%;
+    box-shadow: inset 0 0 20px #000, 0 0 15px rgba(0,0,0,0.9);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 3;
+  }
+  .statue-shield::after { content: '✝'; font-size: 50px; color: #444; text-shadow: 0 0 10px #000; }
+  
+  .statue-torch { position: absolute; bottom: 0; width: 15px; height: 100px; background: #111; border-radius: 5px; z-index: 1; }
+  .statue-torch.left { left: -20px; }
+  .statue-torch.right { right: -20px; }
+  .statue-torch::after {
+    content: ''; position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 50px;
+    background: radial-gradient(ellipse at bottom, #ffcc00 0%, #ff3300 50%, transparent 100%);
+    border-radius: 50% 50% 20% 20%;
+    animation: flicker 0.1s infinite alternate;
+    box-shadow: 0 0 30px #ff6600, 0 0 60px #ff3300;
+    z-index: 4;
+  }
+  @keyframes flicker {
+    0% { transform: scale(1) translateY(0); opacity: 0.8; }
+    100% { transform: scale(1.1) translateY(-10px); opacity: 1; }
+  }
+
+  .game-bg {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
+    background-color: #020305;
+    opacity: 0; transition: opacity 0.5s ease-in-out;
+    display: flex; align-items: center; justify-content: center;
+    perspective: 1000px;
+  }
+  
+  .arena-3d {
+    position: relative;
+    width: 95vmin; height: 95vmin;
+    border-radius: 50%;
+    background-color: #1a1c23;
+    background-image: 
+      radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,0.9) 100%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 2px, transparent 2px, transparent 40px),
+      repeating-linear-gradient(-45deg, rgba(0,0,0,0.2) 0px, rgba(0,0,0,0.2) 4px, transparent 4px, transparent 40px);
+    box-shadow: inset 0 0 100px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,1), 0 0 30px rgba(20, 80, 200, 0.2);
+    transform: rotateX(15deg);
+    border: 8px solid #111318;
+  }
+
+  .flame {
+    position: absolute; width: 15px; height: 25px;
+    background: radial-gradient(ellipse at bottom, #88ddff 0%, #0066ff 60%, transparent 100%);
+    border-radius: 50% 50% 20% 20%;
+    filter: blur(2px);
+    animation: flicker 0.15s infinite alternate;
+    box-shadow: 0 0 20px #0066ff, 0 0 40px #0066ff;
+  }
+  @keyframes fogMove {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(5%, 10%) scale(1.1); }
+  }
+
+  .main-container {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 100%; max-width: 1200px; margin: 0 auto; padding: 10px;
+    position: relative; z-index: 1; transition: opacity 0.5s ease;
+  }
+
+  #soundToggle {
+    position: absolute; top: 15px; right: 15px; z-index: 100;
+    background: rgba(30,20,50,0.8); border: 1px solid #5a3aff; color: #fff;
+    width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    transition: all 0.3s; box-shadow: 0 0 10px rgba(90,58,255,0.5);
+  }
+  #soundToggle:hover { background: rgba(90,58,255,0.8); transform: scale(1.1); }
+
+  header { text-align: center; margin-bottom: 10px; z-index: 10;}
+  h1 { font-size: 32px; letter-spacing: 4px; color: #b89aff; text-shadow: 0 0 20px rgba(184,154,255,0.8); margin-bottom: 10px; font-family: 'Impact', sans-serif; text-transform: uppercase;}
+  
+  .board { width: 100%; max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; justify-content: space-between; flex: 1; }
+  .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 120px; align-items: center; padding: 10px; transition: all 0.3s; z-index: 2; position: relative; border-radius: 12px;}
+  
+  /* Портреты героев */
+  .portrait-area {
+    display: flex; align-items: center; justify-content: center; position: relative; margin: 5px 0;
+  }
+  .hero-portrait {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: #1a1226; border: 4px solid #5a3aff; display: flex; align-items: center; justify-content: center;
+    font-size: 50px; box-shadow: 0 0 30px rgba(90,58,255,0.6); position: relative; cursor: pointer;
+    transition: all 0.3s;
+  }
+  .hero-portrait.enemy { border-color: #ff3333; box-shadow: 0 0 30px rgba(255,50,50,0.6); }
+  
+  /* Индикатор выбора цели */
+  .hero-portrait.targetable { animation: pulseTarget 1s infinite; border-color: #ffaa00; box-shadow: 0 0 40px #ffaa00; cursor: crosshair;}
+  @keyframes pulseTarget { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+  
+  /* КАРТЫ */
+  .card {
+    width: 75px; height: 110px; border-radius: 8px; padding: 6px;
+    background: linear-gradient(160deg, #2a1f3d, #1a1226);
+    border: 2px solid #4a3a6a; cursor: pointer; position: relative;
+    transition: transform 0.2s, box-shadow 0.2s; 
+    display: flex; flex-direction: column;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.8);
+    animation: cardAppear 0.4s ease-out forwards;
+    user-select: none;
+  }
+  @keyframes cardAppear {
+    from { transform: translateY(20px) scale(0.9); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  @media (min-width: 768px) {
+    .card { width: 95px; height: 135px; padding: 8px; }
+    .row { min-height: 150px; gap: 12px; padding: 10px;}
+  }
+
+  .card:hover { transform: translateY(-8px) scale(1.05); box-shadow: 0 0 20px #7a5aff; border-color: #8a6aff; z-index: 10;}
+  .card.enemy { border-color: #6a3a4a; cursor: default; }
+  .card.enemy:hover { transform: none; box-shadow: 0 4px 8px rgba(0,0,0,0.5); border-color: #6a3a4a; }
+  
+  .card.disabled { opacity: .4; cursor: not-allowed; filter: grayscale(0.5); }
+  .card.disabled:hover { transform: none; box-shadow: none; }
+
+  /* ПОДСВЕТКА КАРТ НА СТОЛЕ */
+  .card.can-attack-player { border-color: #00d2ff; box-shadow: 0 0 15px rgba(0, 210, 255, 0.6); }
+  .card.cant-attack { opacity: 0.7; filter: sepia(0.6) grayscale(0.2) contrast(1.2); border-color: #b8860b; box-shadow: none; cursor: not-allowed; }
+  .card.cant-attack:hover { transform: none; box-shadow: none; }
+  
+  .card.selected-attacker { border-color: #00ffcc; box-shadow: 0 0 30px #00ffcc; transform: scale(1.1); z-index: 20;}
+  .card.enemy.targetable { border-color: #ffaa00; box-shadow: 0 0 20px #ffaa00; cursor: crosshair;}
+
+  /* ПРОВОКАЦИЯ (КРАСНАЯ) */
+  .card.taunt { border-color: #ff3333; box-shadow: 0 0 15px rgba(255,50,50,0.6); }
+  .card.taunt::after { content: '🛡️'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; opacity: 0.2; pointer-events: none; filter: drop-shadow(0 0 5px red); }
+
+  /* ПОДСВЕТКА ОБУЧЕНИЯ (ЖЕЛТАЯ) */
+  .card.tutorial-highlight { animation: pulseTut 1.5s infinite; border-color: #ffd76b; box-shadow: 0 0 20px #ffd76b; z-index: 10; }
+  @keyframes pulseTut { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+  .card.damage-hit { animation: damageFlash 0.3s ease-out; }
+  @keyframes damageFlash {
+    0% { background: #ff0000; transform: scale(1); }
+    50% { background: #ff4444; transform: scale(0.9); }
+    100% { background: linear-gradient(160deg, #2a1f3d, #1a1226); transform: scale(1); }
+  }
+
+  .card .name { font-size: 9px; font-weight: bold; line-height: 1.1; color: #d0c0ff; }
+  .card .art { font-size: 22px; text-align: center; margin: 2px 0; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+  .card .desc { font-size: 7px; color: #a89ac0; line-height: 1.1; text-align: center; margin-top: 2px;}
+  .card .stats { display: flex; justify-content: space-between; font-size: 12px; margin-top: auto; font-weight: bold; }
+  @media (min-width: 768px) {
+    .card .name { font-size: 11px; }
+    .card .art { font-size: 28px; }
+    .card .desc { font-size: 9px; }
+    .card .stats { font-size: 14px; }
+  }
+
+  .card .atk { color: #ff9b6b; } .card .hp { color: #6bff9b; }
+  .card .cost { position: absolute; top: -6px; left: -6px; background: #3a5aff; color: #fff; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; box-shadow: 0 0 8px #3a5aff; }
+  
+  .hud { display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1000px; margin: 5px auto; padding: 5px 15px; background: rgba(10,15,25,0.85); border-radius: 10px; font-size: 12px; border: 1px solid #2a3a5a; backdrop-filter: blur(5px); z-index: 10; position: relative;}
+  @media (min-width: 768px) { .hud { padding: 8px 20px; font-size: 14px; } }
+  
+  .timer-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 10px; overflow: hidden; pointer-events: none; z-index: -1; }
+  .timer-bar { height: 100%; width: 100%; background: rgba(90, 58, 255, 0.3); transform-origin: left; transition: transform 1s linear; }
+  .timer-text { font-weight: bold; color: #ffd76b; min-width: 30px; text-align: center; }
+
+  .mana { color: #6bb0ff; font-weight: bold; text-shadow: 0 0 5px #6bb0ff; }
+  .hp { color: #ff6b6b; font-weight: bold; text-shadow: 0 0 5px #ff6b6b; }
+  .armor { color: #9ad0ff; font-weight: bold; text-shadow: 0 0 5px #9ad0ff; }
+
+  .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; z-index: 10;}
+  .btn { background: linear-gradient(160deg,#5a3aff,#3a2a9a); color:#fff; border:none; padding:8px 16px; border-radius:6px; font-size: 12px; cursor:pointer; font-weight:600; transition: all 0.2s; text-transform: uppercase; letter-spacing: 1px; }
+  @media (min-width: 768px) { .btn { padding:10px 20px; font-size:14px; } }
+  .btn:hover { filter: brightness(1.2); box-shadow: 0 0 15px rgba(90,58,255,0.8); transform: translateY(-2px); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; filter: none; box-shadow: none; transform: none;}
+  
+  .log { width: 100%; max-width: 800px; margin: 5px auto 0; font-size: 11px; color: #a89ac0; height: 20px; text-align:center; text-shadow: 0 0 5px #000; z-index: 10;}
+  
+  .hs-menu { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 1100px; gap: 20px; }
+  .mode-switch { display: flex; gap: 10px; background: rgba(0,0,0,0.5); padding: 5px; border-radius: 10px; border: 1px solid #3a2a5a; z-index: 10;}
+  .mode-btn { padding: 8px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; transition: all 0.2s; color: #a89ac0;}
+  .mode-btn.active { background: #5a3aff; color: white; box-shadow: 0 0 15px rgba(90,58,255,0.6);}
+  
+  .hero-showcase { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; width: 100%; margin-top: 10px; z-index: 10;}
+  .hero-slot { 
+    display: flex; flex-direction: column; align-items: center; background: rgba(10,5,20,0.8); 
+    border: 2px solid #2a1f3d; border-radius: 12px; padding: 15px; width: 180px; cursor: pointer; transition: all 0.3s; position: relative;
+  }
+  .hero-slot:hover { border-color: #6a4aff; background: rgba(20,10,40,0.9); transform: translateY(-5px);}
+  .hero-slot.selected { border-color: #ffd76b; background: rgba(40,30,10,0.9); box-shadow: 0 0 20px rgba(255,215,107,0.4);}
+  .hero-slot-portrait { font-size: 70px; margin-bottom: 10px; filter: drop-shadow(0 0 10px rgba(255,255,255,0.2));}
+  .hero-name { font-size: 18px; font-weight: bold; color: #d0c0ff; margin-bottom: 5px;}
+  .hero-desc { font-size: 11px; color: #8a7aa0; text-align: center; margin-bottom: 15px; min-height: 30px;}
+  .hero-play-btn { background: linear-gradient(160deg,#5a3aff,#3a2a9a); color: white; border: none; padding: 10px 20px; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: all 0.2s;}
+  .hero-play-btn:hover { filter: brightness(1.2); box-shadow: 0 0 15px rgba(90,58,255,0.8);}
+  .hero-deck-btn { background: transparent; color: #8a7aa0; border: 1px solid #3a2a5a; padding: 6px; border-radius: 6px; font-size: 11px; cursor: pointer; width: 100%; margin-top: 8px; transition: all 0.2s;}
+  .hero-deck-btn:hover { color: white; border-color: #b89aff; }
+
+  .menu-footer-btns { display: flex; gap: 15px; margin-top: 20px; z-index: 10;}
+  
+  .end { text-align:center; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(10,5,15,0.95); padding: 30px; border-radius: 12px; border: 2px solid #5a3aff; box-shadow: 0 0 50px #3a1a6a; z-index: 20; width: 90%; max-width: 400px;}
+  .end h2 { font-size: 20px; margin-bottom: 20px; color: #b89aff; }
+  
+  .hidden { display: none !important; }
+  
+  .shop, .deck-builder { max-width:600px; margin:10px auto; background:rgba(20,15,30,0.95); border:1px solid #3a2a5a; border-radius:10px; padding:15px; text-align:center; width: 95%; max-height: 90vh; overflow-y: auto; backdrop-filter: blur(10px); z-index: 10;}
+  .shop h2, .deck-builder h2 { font-size:18px; color:#b89aff; margin-bottom:15px; text-transform: uppercase; letter-spacing: 2px;}
+  .shop .item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #2a1f3d; font-size:14px; }
+  .note { font-size:11px; color:#6a5a80; margin-top:15px; line-height: 1.4; }
+  .gold { color:#ffd76b; font-weight:bold; text-shadow: 0 0 5px #ffd76b;}
+
+  .deck-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .deck-card-selector { display: flex; flex-direction: column; align-items: center; gap: 5px; background: rgba(0,0,0,0.4); padding: 5px; border-radius: 6px; }
+  .deck-card-selector .btn { padding: 2px 8px; font-size: 12px; }
+  .deck-info { font-size: 14px; margin-bottom: 15px; color: #ffd76b; }
+</style>
+</head>
+<body>
+
+<div id="audioPrompt" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; cursor:pointer;">
+    <h2 style="color:#b89aff; margin-bottom:20px; font-family:Impact;">ТЕНИ ЗАБЫТЫХ</h2>
+    <p style="margin-bottom:30px;">Нажмите, чтобы включить звук</p>
+</div>
+
+<button id="soundToggle" title="Звук">🔇</button>
+
+<div class="menu-bg" id="bgMenu"></div>
+<div class="menu-fog" id="fogMenu"></div>
+
+<!-- Статуи по краям -->
+<div class="statue-container left" id="statueLeft">
+  <div class="statue-torch left"></div>
+  <div class="statue-torch right"></div>
+  <div class="statue-body">
+    <div class="statue-hood"></div>
+    <div class="statue-shield"></div>
+  </div>
+</div>
+<div class="statue-container right" id="statueRight">
+  <div class="statue-torch left"></div>
+  <div class="statue-torch right"></div>
+  <div class="statue-body">
+    <div class="statue-hood"></div>
+    <div class="statue-shield"></div>
+  </div>
+</div>
+
+<div class="game-bg" id="bgGame" style="opacity:0;">
+  <div class="arena-3d" id="arenaFloor">
+    <div class="flame" style="top: 5%; left: 50%; transform: translateX(-50%);"></div>
+    <div class="flame" style="bottom: 5%; left: 50%; transform: translateX(-50%);"></div>
+    <div class="flame" style="top: 50%; left: 5%; transform: translateY(-50%);"></div>
+    <div class="flame" style="top: 50%; right: 5%; transform: translateY(-50%);"></div>
+    <div class="flame" style="top: 15%; left: 15%;"></div>
+    <div class="flame" style="top: 15%; right: 15%;"></div>
+    <div class="flame" style="bottom: 15%; left: 15%;"></div>
+    <div class="flame" style="bottom: 15%; right: 15%;"></div>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div class="main-container" id="mainMenu">
+  <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
+  
+  <div class="hs-menu">
+    <div class="mode-switch">
+      <div class="mode-btn active" id="btn-pve" onclick="setMenuMode('pve')">Против Бота</div>
+      <div class="mode-btn" id="btn-pvp" onclick="setMenuMode('pvp')">Сетевая Игра</div>
+    </div>
+
+    <div class="hero-showcase" id="heroShowcase"></div>
+
+    <div class="menu-footer-btns">
+      <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);" onclick="startGame(true, 'pve', 'shade')">Обучение</button>
+      <button class="btn" style="background:linear-gradient(160deg,#9a7a2a,#6a4a0a);" onclick="showScreen('shopScreen')">Магазин</button>
+      <button class="btn" style="background:linear-gradient(160deg,#4a5a6a,#2a3a4a);" id="fullscreenBtn">На весь экран</button>
+    </div>
+  </div>
+</div>
+
+<!-- Магазин -->
+<div class="main-container hidden" id="shopScreen">
+  <div class="shop">
+    <h2>Лавка Теней</h2>
+    <div class="item"><span>Сундук Теней (5 карт)</span><span class="gold">100 💎</span></div>
+    <div class="item"><span>Проклятый аватар</span><span class="gold">250 💎</span></div>
+    <div class="item"><span>Пропуск сезона «Забвение»</span><span class="gold">500 💎</span></div>
+    <div class="note">Демо-магазин. Реальные платежи не подключены.</div>
+    <div style="margin-top:20px;"><button class="btn" onclick="showScreen('mainMenu')">Назад</button></div>
+  </div>
+</div>
+
+<!-- Экран битвы -->
+<div class="main-container hidden" id="game">
+  <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
+
+  <!-- HUD -->
+  <div class="hud" id="hud">
+    <div class="timer-container"><div class="timer-bar" id="timerBar"></div></div>
+    <div style="display:flex; align-items:center;">
+      <div>Враг: <span class="hp" id="enemyHp">30</span> HP</div>
+    </div>
+    <div>Ход: <span id="turnNum">1</span> | <span class="timer-text" id="timerText">20</span>с</div>
+    <div style="display:flex; align-items:center;">
+      <div>Ты: <span class="hp" id="playerHp">30</span> HP <span class="armor" id="playerArmor"></span> | <span class="mana" id="mana">2/2</span></div>
+    </div>
+  </div>
+
+  <!-- Портрет Врага -->
+  <div class="portrait-area" id="enemyPortraitArea">
+    <div class="hero-portrait enemy" id="enemyPortrait">👹</div>
+  </div>
+
+  <!-- Поле боя -->
+  <div class="board">
+    <div class="row enemy-row" id="enemyBoard"></div>
+    <div class="row player-row" id="playerBoard"></div>
+  </div>
+
+  <!-- Портрет Игрока -->
+  <div class="portrait-area" id="playerPortraitArea">
+    <div class="hero-portrait" id="playerPortrait">🧙‍♀️</div>
+  </div>
+
+  <div class="row" id="hand" style="min-height: auto; padding: 5px;"></div>
+
+  <div class="controls">
+    <button class="btn" id="heroPowerBtn" onclick="useHeroPower()">Способность</button>
+    <button class="btn" id="endTurn">Завершить ход</button>
+    <button class="btn" onclick="backToMenu()" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);">Сдаться</button>
+  </div>
+  
+  <div class="log" id="log"></div>
+  
+  <div class="end hidden" id="endScreen">
+    <h2 id="endText"></h2>
+    <button class="btn" onclick="backToMenu()" style="margin-top: 15px;">В главное меню</button>
+  </div>
+</div>
+
+<!-- Конструктор колод -->
+<div class="main-container hidden" id="deckBuilderScreen">
+  <div class="deck-builder">
+    <h2>Колода <span id="currentHeroName"></span></h2>
+    <p class="deck-info">Карт в колоде: <span id="deckCount">0</span> / 40</p>
+    <div class="deck-list" id="deckList"></div>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
+      <button class="btn" onclick="saveDeck()">Сохранить</button>
+      <button class="btn" onclick="showScreen('mainMenu')" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);">Назад</button>
+    </div>
+  </div>
+</div>
+
+<!-- Оверлей обучения -->
+<div id="tutorialOverlay" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:100; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(3px); padding:15px;">
+  <div class="tutorial-box" style="background:#1a1226; border:2px solid #6a4aff; border-radius:12px; padding:20px; max-width:500px; text-align:center; box-shadow:0 0 30px rgba(106,74,255,0.4);">
+  </div>
+</div>
+
+<script>
+// ==== 16-БИТНЫЙ ЗВУК (FM-синтез) ====
+let audioCtx = null, isSoundOn = false, musicInterval = null, masterGainNode = null;
+let currentBgmType = null;
+
+function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    masterGainNode = audioCtx.createGain();
+    masterGainNode.gain.value = 0.15; 
+    masterGainNode.connect(audioCtx.destination);
+
+    document.getElementById('audioPrompt').addEventListener('click', () => {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        document.getElementById('audioPrompt').style.display = 'none';
+        isSoundOn = true;
+        document.getElementById('soundToggle').textContent = '🔊';
+        document.getElementById('soundToggle').style.background = 'rgba(90,58,255,0.8)';
+        playBGM('menu');
+    }, { once: true });
+}
+
+function playNote16Bit(freq, duration, volume=0.08, isBass=false) {
+    if (!audioCtx || !isSoundOn) return;
+    const t = audioCtx.currentTime;
+    const carrier = audioCtx.createOscillator();
+    const carrierGain = audioCtx.createGain();
+    const modulator = audioCtx.createOscillator();
+    const modGain = audioCtx.createGain();
+    
+    carrier.type = isBass ? 'triangle' : 'sine';
+    carrier.frequency.value = freq;
+    
+    modulator.type = 'square';
+    modulator.frequency.value = freq * (isBass ? 2 : 3);
+    modGain.gain.value = freq * (isBass ? 1 : 2);
+    
+    modulator.connect(modGain); modGain.connect(carrier.frequency);
+    
+    carrierGain.gain.setValueAtTime(0, t);
+    carrierGain.gain.linearRampToValueAtTime(volume, t + 0.02);
+    carrierGain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+    
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.frequency.value = 5;
+    lfoGain.gain.value = freq * 0.005;
+    lfo.connect(lfoGain); lfoGain.connect(carrier.frequency);
+    
+    carrier.connect(carrierGain);
+    carrierGain.connect(masterGainNode);
+    
+    carrier.start(t); modulator.start(t); lfo.start(t);
+    carrier.stop(t + duration + 0.1); modulator.stop(t + duration + 0.1); lfo.stop(t + duration + 0.1);
+}
+
+const MELODIES = {
+    menu: {
+        tempo: 350,
+        notes: [
+            {f: 261.63, d: 0.3}, {f: 329.63, d: 0.3}, {f: 392.00, d: 0.3}, {f: 523.25, d: 0.5},
+            {f: 392.00, d: 0.3}, {f: 329.63, d: 0.3}, {f: 261.63, d: 0.5},
+            {f: 220.00, d: 0.3}, {f: 261.63, d: 0.3}, {f: 329.63, d: 0.3}, {f: 440.00, d: 0.5},
+            {f: 329.63, d: 0.3}, {f: 261.63, d: 0.3}, {f: 220.00, d: 0.5}
+        ],
+        bass: [ {f: 130.81, d: 0.8}, {f: 130.81, d: 0.8}, {f: 110.00, d: 0.8}, {f: 110.00, d: 0.8} ]
+    },
+    battle: {
+        tempo: 220,
+        notes: [
+            {f: 293.66, d: 0.2}, {f: 349.23, d: 0.2}, {f: 440.00, d: 0.2}, {f: 587.33, d: 0.3},
+            {f: 440.00, d: 0.2}, {f: 349.23, d: 0.2}, {f: 293.66, d: 0.3},
+            {f: 261.63, d: 0.2}, {f: 311.13, d: 0.2}, {f: 392.00, d: 0.2}, {f: 523.25, d: 0.3},
+            {f: 392.00, d: 0.2}, {f: 311.13, d: 0.2}, {f: 261.63, d: 0.3}
+        ],
+        bass: [ {f: 146.83, d: 0.4}, {f: 146.83, d: 0.4}, {f: 130.81, d: 0.4}, {f: 130.81, d: 0.4} ]
+    }
+};
+
+let melodyIndex = 0, bassIndex = 0;
+
+function playBGM(type) {
+    if (!audioCtx || !isSoundOn || currentBgmType === type) return;
+    clearInterval(musicInterval);
+    currentBgmType = type;
+    melodyIndex = 0; bassIndex = 0;
+    const data = MELODIES[type];
+    
+    playNote16Bit(data.notes[melodyIndex].f, data.notes[melodyIndex].d, 0.06, false);
+    playNote16Bit(data.bass[bassIndex].f, data.bass[bassIndex].d, 0.1, true);
+    
+    musicInterval = setInterval(() => {
+        if (!isSoundOn) return;
+        melodyIndex = (melodyIndex + 1) % data.notes.length;
+        playNote16Bit(data.notes[melodyIndex].f, data.notes[melodyIndex].d, 0.06, false);
+        if (melodyIndex % 2 === 0) {
+            bassIndex = (bassIndex + 1) % data.bass.length;
+            playNote16Bit(data.bass[bassIndex].f, data.bass[bassIndex].d, 0.1, true);
+        }
+    }, data.tempo);
+}
+
+function stopBGM() { clearInterval(musicInterval); currentBgmType = null; }
+
+function playSound(type) {
+    if (!audioCtx || !isSoundOn) return;
+    if (type === 'click') playNote16Bit(400, 0.1, 0.1);
+    else if (type === 'draw') playNote16Bit(800, 0.1, 0.08);
+    else if (type === 'play') playNote16Bit(150, 0.2, 0.15);
+    else if (type === 'hit') playNote16Bit(80, 0.2, 0.2);
+}
+
+document.getElementById('soundToggle').addEventListener('click', function(e) {
+    e.stopPropagation(); if (!audioCtx) initAudio();
+    isSoundOn = !isSoundOn; this.textContent = isSoundOn ? '🔊' : '🔇';
+    if (isSoundOn) { 
+        if (audioCtx.state === 'suspended') audioCtx.resume(); 
+        playBGM(document.getElementById('game').classList.contains('hidden') ? 'menu' : 'battle');
+    } else { stopBGM(); }
+});
+
+// ==== КАРТЫ ====
+const CARD_POOL = [
+  { id:'worm', name:'Червь', cost:1, atk:1, hp:2, art:'🪱', desc:'', taunt:false, death:null },
+  { id:'bat', name:'Мышь', cost:1, atk:2, hp:1, art:'🦇', desc:'', taunt:false, death:null },
+  { id:'rat', name:'Крыса', cost:1, atk:1, hp:1, art:'🐀', desc:'Яд', taunt:false, poison:true, death:null },
+  { id:'spirit', name:'Дух', cost:2, atk:3, hp:1, art:'👻', desc:'', taunt:false, death:null },
+  { id:'golem', name:'Голем', cost:2, atk:2, hp:4, art:'🗿', desc:'Провокация', taunt:true, death:null },
+  { id:'slime', name:'Слизь', cost:2, atk:1, hp:3, art:'🟢', desc:'Яд при смерти', taunt:false, death:'poison_all' },
+  { id:'archer', name:'Лучник', cost:2, atk:2, hp:2, art:'🏹', desc:'', taunt:false, death:null },
+  { id:'imp', name:'Бес', cost:2, atk:3, hp:2, art:'👺', desc:'', taunt:false, death:null },
+  { id:'skeleton', name:'Скелет', cost:2, atk:2, hp:2, art:'💀', desc:'', taunt:false, death:null },
+  { id:'knight', name:'Рыцарь', cost:3, atk:3, hp:4, art:'⚔️', desc:'', taunt:false, death:null },
+  { id:'witch', name:'Ведьма', cost:3, atk:2, hp:4, art:'🧙‍♀️', desc:'', taunt:false, death:null },
+  { id:'bomber', name:'Бомбардир', cost:3, atk:2, hp:3, art:'💣', desc:'3 урона при смерти', taunt:false, death:'damage_all_3' },
+  { id:'serpent', name:'Змей', cost:3, atk:4, hp:3, art:'🐍', desc:'Яд', taunt:false, poison:true, death:null },
+  { id:'priest', name:'Жрец', cost:3, atk:1, hp:5, art:'⛪', desc:'', taunt:false, death:null },
+  { id:'ogre', name:'Огр', cost:3, atk:5, hp:2, art:'👹', desc:'', taunt:false, death:null },
+  { id:'beast', name:'Зверь', cost:4, atk:5, hp:4, art:'🐗', desc:'', taunt:false, death:null },
+  { id:'demon', name:'Демон', cost:4, atk:6, hp:2, art:'😈', desc:'', taunt:false, death:null },
+  { id:'gargoyle', name:'Гаргулья', cost:4, atk:3, hp:5, art:'🗿', desc:'Провокация', taunt:true, death:null },
+  { id:'elemental', name:'Элементаль', cost:4, atk:4, hp:4, art:'🔥', desc:'', taunt:false, death:null },
+  { id:'ghoul', name:'Упырь', cost:4, atk:3, hp:3, art:'🧟', desc:'Яд', taunt:false, poison:true, death:null },
+  { id:'titan', name:'Титан', cost:5, atk:6, hp:6, art:'💀', desc:'Провокация', taunt:true, death:null },
+  { id:'litch', name:'Лич', cost:5, atk:4, hp:4, art:'🧟', desc:'3 урона при смерти', taunt:false, death:'damage_all_3' },
+  { id:'hydra', name:'Гидра', cost:5, atk:5, hp:5, art:'🐉', desc:'', taunt:false, death:null },
+  { id:'angel', name:'Ангел', cost:6, atk:5, hp:6, art:'👼', desc:'', taunt:false, death:null },
+  { id:'dragon', name:'Дракон', cost:6, atk:8, hp:8, art:'🐉', desc:'', taunt:false, death:null },
+  { id:'demon_lord', name:'Владыка Демонов', cost:7, atk:7, hp:7, art:'👿', desc:'', taunt:false, death:null },
+  { id:'void', name:'Пустота', cost:7, atk:9, hp:9, art:'🌑', desc:'Провокация', taunt:true, death:null },
+  { id:'deathwing', name:'Смертокрыл', cost:8, atk:10, hp:10, art:'🐲', desc:'Провокация', taunt:true, death:null },
+  { id:'wisp', name:'Огонек', cost:0, atk:1, hp:1, art:'✨', desc:'', taunt:false, death:null },
+  { id:'murloc', name:'Мурлок', cost:1, atk:1, hp:1, art:'🐟', desc:'', taunt:false, death:null },
+  { id:'pirate', name:'Пират', cost:2, atk:3, hp:1, art:'🏴‍☠️', desc:'', taunt:false, death:null },
+  { id:'ninja', name:'Ниндзя', cost:3, atk:4, hp:2, art:'🥷', desc:'', taunt:false, death:null },
+  { id:'mech', name:'Мех', cost:4, atk:4, hp:5, art:'🤖', desc:'Провокация', taunt:true, death:null },
+  { id:'alien', name:'Чужой', cost:5, atk:6, hp:3, art:'👽', desc:'Яд', taunt:false, poison:true, death:null },
+  { id:'god', name:'Бог', cost:10, atk:12, hp:12, art:'🌟', desc:'Провокация', taunt:true, death:null }
+];
+
+const HEROES = {
+  shade: { name: 'Шепот', icon: '🧙‍♀️', desc: 'Наносит 2 урона.', power: 'damage', val: 2, cards: ['worm', 'bat', 'rat', 'spirit', 'witch', 'bomber', 'titan', 'dragon', 'imp', 'demon'] },
+  knight: { name: 'Рыцарь', icon: '🛡️', desc: 'Дает 3 брони.', power: 'armor', val: 3, cards: ['golem', 'knight', 'titan', 'beast', 'worm', 'bat', 'slime', 'serpent', 'archer', 'mech'] },
+  healer: { name: 'Жрица', icon: '✨', desc: 'Лечит на 3 HP.', power: 'heal', val: 3, cards: ['slime', 'spirit', 'witch', 'golem', 'rat', 'bat', 'bomber', 'knight', 'angel', 'priest'] },
+  beast: { name: 'Зверь', icon: '🐺', desc: 'Дает +2 атаки.', power: 'buff', val: 2, cards: ['beast', 'serpent', 'bat', 'rat', 'worm', 'spirit', 'dragon', 'slime', 'hydra', 'ogre'] },
+  necro: { name: 'Некромант', icon: '💀', desc: 'Призывает скелета.', power: 'summon', val: 1, cards: ['spirit', 'worm', 'rat', 'slime', 'bomber', 'titan', 'dragon', 'witch', 'skeleton', 'ghoul', 'litch'] }
+};
+
+let state = { 
+    playerHp:30, enemyHp:30, mana:2, maxMana:2, playerArmor:0,
+    playerBoard:[], enemyBoard:[], hand:[], deck:[], enemyDeck:[], 
+    turn:1, playerTurn:true, isTutorial: false, tutorialStep: 0, mode: 'pve', 
+    playerHero: null, enemyHero: null, heroPowerUsed: false,
+    selectedAttacker: null, gameOver: false
+};
+let heroCustomDecks = {}; 
+try { heroCustomDecks = JSON.parse(localStorage.getItem('shadowHeroDecks')) || {}; } catch(e) { heroCustomDecks = {}; }
+
+let turnTimer = null, timeLeft = 20;
+let menuMode = 'pve';
+let actionLock = false;
+let enemyTurnTimeout = null;
+let tutorialEndTimeout = null;
+
+function renderMenu() {
+    const list = document.getElementById('heroShowcase');
+    list.innerHTML = Object.keys(HEROES).map(k => `
+        <div class="hero-slot" onclick="selectHero('${k}')" id="slot-${k}">
+            <div class="hero-slot-portrait">${HEROES[k].icon}</div>
+            <div class="hero-name">${HEROES[k].name}</div>
+            <div class="hero-desc">${HEROES[k].desc}</div>
+            <button class="hero-play-btn" onclick="startGame(false, menuMode, '${k}'); event.stopPropagation();">Играть</button>
+            <button class="hero-deck-btn" onclick="openDeckBuilder('${k}'); event.stopPropagation();">Колода</button>
+        </div>
+    `).join('');
+}
+
+function selectHero(heroId) {
+    playSound('click');
+    document.querySelectorAll('.hero-slot').forEach(el => el.classList.remove('selected'));
+    const slot = document.getElementById('slot-' + heroId);
+    if (slot) slot.classList.add('selected');
+}
+
+function setMenuMode(mode) {
+    playSound('click');
+    menuMode = mode;
+    document.getElementById('btn-pve').classList.toggle('active', mode === 'pve');
+    document.getElementById('btn-pvp').classList.toggle('active', mode === 'pvp');
+}
+
+function startTimer() {
+    clearInterval(turnTimer);
+    timeLeft = 20;
+    document.getElementById('timerText').textContent = timeLeft;
+    if (!state.playerTurn || state.isTutorial || state.gameOver) return;
+    document.getElementById('timerBar').style.transition = 'none';
+    document.getElementById('timerBar').style.transform = 'scaleX(1)';
+    setTimeout(() => { document.getElementById('timerBar').style.transition = 'transform 1s linear'; }, 50);
+    turnTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timerText').textContent = timeLeft;
+        document.getElementById('timerBar').style.transform = `scaleX(${timeLeft / 20})`;
+        if (timeLeft <= 0) { clearInterval(turnTimer); endTurn(); }
+    }, 1000);
+}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function makeDeck(heroId){
+  let d=[];
+  const deckIds = heroCustomDecks[heroId] && heroCustomDecks[heroId].length > 0 ? heroCustomDecks[heroId] : HEROES[heroId].cards;
+  for(let i=0; i<40; i++) {
+      const cardId = deckIds[i % deckIds.length];
+      const baseCard = CARD_POOL.find(c => c.id === cardId);
+      if(baseCard) d.push({...baseCard, uid:Math.random()});
+  }
+  return d;
+}
+
+// Урон по игроку с учётом брони
+function damagePlayer(amount) {
+    const absorbed = Math.min(state.playerArmor, amount);
+    state.playerArmor -= absorbed;
+    state.playerHp -= (amount - absorbed);
+}
+
+// Срабатывание эффектов смерти: dead — погибшее существо, enemySide — массив противоположной стороны
+function triggerDeath(dead, enemySide) {
+    if (dead.death === 'damage_all_3') { enemySide.forEach(c => c.hp -= 3); }
+    else if (dead.death === 'poison_all') { enemySide.forEach(c => c.poison = true); }
+}
+
+function drawCard(who){
+  if(who==='player'){
+    if(state.deck.length===0){
+        log('Колода пуста! Вы получаете 2 урона.');
+        damagePlayer(2);
+        if (state.playerHp <= 0) endGame(false);
+        return;
+    }
+    
+    // ЛИМИТ РУКИ (15 карт)
+    if (state.hand.length >= 15) {
+        const burned = state.deck.pop();
+        log(`Рука переполнена! ${burned.name} сгорает. Вы получаете 2 урона.`);
+        damagePlayer(2);
+        if (state.playerHp <= 0) { endGame(false); return; }
+        render();
+        return;
+    }
+    
+    const c = state.deck.pop();
+    state.hand.push({...c, uid:Math.random()});
+    playSound('draw');
+  } else {
+    if(state.enemyDeck.length === 0) return;
+    const c = state.enemyDeck.pop();
+    
+    if (c.cost <= state.maxMana && state.enemyBoard.length < 10) {
+        state.enemyBoard.push({...c, canAttack:false, justPlayed:true, uid:Math.random()});
+        log(`Враг призвал: ${c.name}`);
+    } else {
+        state.enemyDeck.unshift(c);
+    }
+  }
+}
+function log(msg){ document.getElementById('log').textContent = msg; }
+
+function cardHTML(c, isEnemy, inHand){
+  let cls = ['card'];
+  if (isEnemy) cls.push('enemy');
+  if (inHand && c.cost > state.mana) cls.push('disabled');
+  if (c.taunt) cls.push('taunt');
+  
+  // Подсветка карт на столе
+  if (!isEnemy && !inHand) {
+      if (state.selectedAttacker === c) {
+          cls.push('selected-attacker');
+      } else if (c.canAttack) {
+          cls.push('can-attack-player'); // Синяя для готовых к атаке
+      } else {
+          cls.push('cant-attack');       // Янтарная/тусклая для тех, кто уже сходил
+      }
+  }
+  
+  // Подсветка цели (если выбран атакующий)
+  if (isEnemy && !inHand && state.selectedAttacker) {
+      cls.push('targetable');
+  }
+  
+  if (inHand && state.isTutorial && state.tutorialStep === 2 && c.cost <= state.mana) cls.push('tutorial-highlight');
+  
+  let desc = c.desc;
+  if (c.poison) desc = '☠️ ' + desc;
+  
+  return `<div class="${cls.join(' ')}" data-uid="${c.uid}">
+    <div class="cost">${c.cost}</div>
+    <div class="name">${c.name}</div>
+    <div class="art">${c.art}</div>
+    <div class="desc">${desc}</div>
+    <div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div>
+  </div>`;
+}
+
+function render(){
+  // Удаляем старые подсказки обучения, чтобы они не размножались
+  document.querySelectorAll('.tutorial-tooltip').forEach(t => t.remove());
+
+  document.getElementById('enemyHp').textContent = Math.max(0,state.enemyHp);
+  document.getElementById('playerHp').textContent = Math.max(0,state.playerHp);
+  document.getElementById('playerArmor').textContent = state.playerArmor > 0 ? `🛡${state.playerArmor}` : '';
+  document.getElementById('mana').textContent = `${state.mana}/${state.maxMana}`;
+  document.getElementById('turnNum').textContent = state.turn;
+  
+  document.getElementById('playerPortrait').textContent = state.playerHero ? state.playerHero.icon : '🧙‍♀️';
+  document.getElementById('enemyPortrait').textContent = state.enemyHero ? state.enemyHero.icon : '👹';
+
+  const enemyPortrait = document.getElementById('enemyPortrait');
+  const enemyHasTaunt = state.enemyBoard.some(c => c.taunt);
+  enemyPortrait.classList.toggle('targetable', !!state.selectedAttacker && !enemyHasTaunt);
+
+  document.getElementById('enemyBoard').innerHTML = state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');
+  document.getElementById('playerBoard').innerHTML = state.playerBoard.map(c=>cardHTML(c,false,false)).join('');
+  document.getElementById('hand').innerHTML = state.hand.map(c=>cardHTML(c,false,true)).join('');
+
+  let canEndTurn = state.playerTurn && !state.gameOver;
+  if (state.isTutorial && state.tutorialStep < 4) canEndTurn = false;
+  document.getElementById('endTurn').disabled = !canEndTurn;
+  
+  document.getElementById('heroPowerBtn').disabled = !state.playerTurn || state.gameOver || state.heroPowerUsed || state.mana < 2;
+
+  // --- ОБРАБОТЧИКИ КЛИКОВ ---
+  
+  // Клики по руке
+  document.querySelectorAll('#hand .card').forEach(el=>{
+    el.onclick = ()=>{
+      if(!state.playerTurn || state.gameOver || actionLock) return;
+      if (state.isTutorial && state.tutorialStep !== 2) return;
+      const uid = +el.dataset.uid;
+      const card = state.hand.find(c=>c.uid===uid);
+      if(!card || card.cost>state.mana) return;
+      
+      if (state.playerBoard.length >= 10) {
+          log('На столе максимум 10 существ!');
+          return;
+      }
+      
+      playCard(card, el);
+    };
+  });
+
+  // Клики по своим картам на столе (выбор атакующего)
+  document.querySelectorAll('#playerBoard .card').forEach(el=>{
+    el.onclick = (e)=>{
+      e.stopPropagation();
+      if(!state.playerTurn || state.gameOver || actionLock) return;
+      if (state.isTutorial && state.tutorialStep !== 3) return;
+      const uid = +el.dataset.uid;
+      const card = state.playerBoard.find(c=>c.uid===uid);
+      
+      if(card && card.canAttack) {
+          state.selectedAttacker = card; // Выбираем этого юнита для атаки
+          log(`Выбран ${card.name}. Выберите цель.`);
+          render();
+      }
+    };
+  });
+
+  // Клики по вражеским картам (атака)
+  document.querySelectorAll('#enemyBoard .card').forEach(el=>{
+    el.onclick = (e)=>{
+      e.stopPropagation();
+      if (!state.playerTurn || state.gameOver || !state.selectedAttacker || actionLock) return;
+      const uid = +el.dataset.uid;
+      const target = state.enemyBoard.find(c=>c.uid===uid);
+      if (!target) return;
+      
+      let hasTaunt = state.enemyBoard.some(c => c.taunt);
+      if (hasTaunt && !target.taunt) {
+          log('Сначала нужно атаковать существо с Провокацией!');
+          return;
+      }
+      
+      attack(state.selectedAttacker, target);
+    };
+  });
+
+  // Клик по портрету врага (атака напрямую)
+  enemyPortrait.onclick = (e) => {
+      e.stopPropagation();
+      if (!state.playerTurn || state.gameOver || !state.selectedAttacker || actionLock) return;
+      
+      let hasTaunt = state.enemyBoard.some(c => c.taunt);
+      if (hasTaunt) {
+          log('Нельзя атаковать героя, пока на столе есть Провокация!');
+          return;
+      }
+      
+      attackHero(state.selectedAttacker);
+  };
+  
+  // Клик по пустому месту для сброса выбора
+  document.body.onclick = () => {
+      if (state.selectedAttacker && !actionLock) {
+          state.selectedAttacker = null;
+          render();
+      }
+  };
+
+  // Оверлей обучения (подсказки)
+  if (state.isTutorial && state.tutorialStep === 3) {
+      const card = document.querySelector('#playerBoard .card');
+      if (card) {
+          const rect = card.getBoundingClientRect();
+          const tooltip = document.createElement('div');
+          tooltip.className = 'tutorial-tooltip';
+          tooltip.textContent = 'Нажми сюда, чтобы выбрать, а затем на врага.';
+          tooltip.style.left = (rect.left + rect.width/2 - 60) + 'px';
+          tooltip.style.top = (rect.top - 40) + 'px';
+          tooltip.style.position = 'absolute';
+          tooltip.style.background = '#ffd76b';
+          tooltip.style.color = '#000';
+          tooltip.style.padding = '8px 12px';
+          tooltip.style.borderRadius = '8px';
+          tooltip.style.zIndex = '50';
+          tooltip.style.pointerEvents = 'none';
+          document.body.appendChild(tooltip);
+      }
+  }
+}
+
+function useHeroPower() {
+    if (!state.playerTurn || state.gameOver || actionLock || state.heroPowerUsed || state.mana < 2 || !state.playerHero) return;
+    
+    const p = state.playerHero;
+
+    // Проверки до списания маны
+    if (p.power === 'buff' && state.playerBoard.length === 0) {
+        log('Нет существа для усиления!');
+        return;
+    }
+    if (p.power === 'summon' && state.playerBoard.length >= 10) {
+        log('На столе нет места для скелета!');
+        return;
+    }
+
+    state.mana -= 2;
+    state.heroPowerUsed = true;
+    playSound('click');
+    
+    if (p.power === 'damage') { state.enemyHp -= p.val; log(`Способность: ${p.val} урона!`); }
+    else if (p.power === 'heal') { state.playerHp = Math.min(30, state.playerHp + p.val); log(`Способность: Лечение на ${p.val}!`); }
+    else if (p.power === 'armor') { state.playerArmor += p.val; log(`Способность: +${p.val} брони!`); }
+    else if (p.power === 'buff') {
+        state.playerBoard[0].atk += p.val; log(`Способность: Бафф +${p.val} атаки!`);
+    }
+    else if (p.power === 'summon') {
+        state.playerBoard.push({ name:'Скелет', cost:0, atk:1, hp:1, art:'🦴', desc:'', taunt:false, death:null, uid:Math.random(), canAttack:false });
+        log(`Способность: Призыв скелета!`);
+    }
+    
+    if (state.enemyHp <= 0) return endGame(true);
+    render();
+}
+
+function playCard(card, el){
+  if (actionLock) return;
+  const idx = state.hand.indexOf(card);
+  if(idx===-1) return;
+  actionLock = true;
+  
+  el.style.transform = 'scale(0.5) translateY(-50px)'; el.style.opacity = '0';
+  playSound('play');
+  setTimeout(() => {
+    actionLock = false;
+    if (state.gameOver) return;
+    const i = state.hand.indexOf(card);
+    if (i === -1 || card.cost > state.mana || state.playerBoard.length >= 10) { render(); return; }
+    state.hand.splice(i,1);
+    state.mana -= card.cost;
+    
+    // "БОЛЕЗНЬ ПРИЗЫВА" — карта не может атаковать в тот же ход (кроме шага обучения)
+    const canAttackNow = state.isTutorial && state.tutorialStep === 2;
+    state.playerBoard.push({...card, canAttack:canAttackNow, justPlayed:true, uid:Math.random()});
+    
+    log(`Ты призвал: ${card.name}`);
+    if (state.isTutorial && state.tutorialStep === 2) { 
+        state.tutorialStep = 3; 
+        showTutorialStep(3); 
+    }
+    render();
+  }, 200);
+}
+
+function attack(attacker, target){
+  if (actionLock || !attacker.canAttack) return;
+  actionLock = true;
+  playSound('hit');
+  
+  const attackerEl = document.querySelector(`#playerBoard .card[data-uid="${attacker.uid}"]`);
+  const targetEl = document.querySelector(`#enemyBoard .card[data-uid="${target.uid}"]`);
+  
+  if(attackerEl) attackerEl.style.transform = 'translateY(-30px) scale(1.1)';
+  
+  setTimeout(() => { 
+      actionLock = false;
+      if (state.gameOver) return;
+      if(attackerEl) attackerEl.style.transform = ''; 
+      
+      if (attacker.poison) target.hp -= 999; else target.hp -= attacker.atk;
+      if (target.poison) attacker.hp -= 999; else attacker.hp -= target.atk;
+      
+      log(`${attacker.name} бьёт ${target.name}`);
+      if(targetEl) { targetEl.classList.add('damage-hit'); setTimeout(()=>targetEl.classList.remove('damage-hit'), 400); }
+  
+      if(target.hp<=0){ 
+          log(`${target.name} рассыпался`);
+          triggerDeath(target, state.playerBoard);
+      }
+      if(attacker.hp<=0){ 
+          log(`${attacker.name} уходит в тень`); 
+          triggerDeath(attacker, state.enemyBoard);
+      }
+      
+      // Убираем всех погибших, включая убитых эффектами смерти
+      state.playerBoard = state.playerBoard.filter(c => c.hp > 0);
+      state.enemyBoard = state.enemyBoard.filter(c => c.hp > 0);
+      
+      attacker.canAttack = false;
+      state.selectedAttacker = null;
+      
+      if (state.isTutorial && state.tutorialStep === 3) { state.tutorialStep = 4; showTutorialStep(4); }
+      render();
+  }, 200);
+}
+
+function attackHero(attacker){
+  if (actionLock || !attacker.canAttack) return;
+  actionLock = true;
+  playSound('hit');
+  
+  const attackerEl = document.querySelector(`#playerBoard .card[data-uid="${attacker.uid}"]`);
+  const enemyPortrait = document.getElementById('enemyPortrait');
+  
+  if(attackerEl) attackerEl.style.transform = 'translateY(-30px) scale(1.1)';
+  enemyPortrait.classList.add('damage-hit');
+  
+  setTimeout(() => {
+      actionLock = false;
+      enemyPortrait.classList.remove('damage-hit');
+      if (state.gameOver) return;
+      if(attackerEl) attackerEl.style.transform = '';
+      
+      state.enemyHp -= attacker.atk;
+      log(`${attacker.name} бьёт героя напрямую!`);
+      
+      attacker.canAttack = false;
+      state.selectedAttacker = null;
+      
+      if(state.enemyHp<=0) return endGame(true);
+      
+      if (state.isTutorial && state.tutorialStep === 3) { state.tutorialStep = 4; showTutorialStep(4); }
+      render();
+  }, 200);
+}
+
+function endTurn(){
+  if(!state.playerTurn || state.gameOver) return;
+  // Если идёт анимация действия — дожидаемся её окончания
+  if (actionLock) { setTimeout(endTurn, 250); return; }
+  state.playerTurn = false;
+  state.selectedAttacker = null;
+  clearInterval(turnTimer);
+  playSound('click');
+  render();
+  enemyTurnTimeout = setTimeout(()=>{ enemyTurn(); }, 600);
+}
+
+function enemyTurn(){
+  if (state.gameOver) return;
+
+  drawCard('enemy');
+
+  if (!state.isTutorial) {
+      [...state.enemyBoard].forEach(c=>{
+        if (c.canAttack === false || c.hp <= 0) return;
+        const alive = state.playerBoard.filter(t => t.hp > 0);
+        if (alive.length > 0) {
+          const t = alive.find(x => x.taunt) || alive[0];
+          if (c.poison) t.hp -= 999; else t.hp -= c.atk;
+          if (t.poison) c.hp -= 999; else c.hp -= t.atk;
+          if (t.hp <= 0) triggerDeath(t, state.enemyBoard);
+          if (c.hp <= 0) triggerDeath(c, state.playerBoard);
+        } else {
+          damagePlayer(c.atk);
+        }
+      });
+      state.playerBoard = state.playerBoard.filter(t => t.hp > 0);
+  }
+
+  state.enemyBoard = state.enemyBoard.filter(c=>c.hp>0);
+  if(state.playerHp<=0) return endGame(false);
+
+  state.turn++;
+  state.maxMana = Math.min(10, state.maxMana+1);
+  state.mana = state.maxMana;
+  state.playerTurn = true;
+  state.heroPowerUsed = false;
+  
+  // ЗАРЯДКА КАРТ ИГРОКА
+  state.playerBoard.forEach(c=>c.canAttack=true);
+  
+  // ЗАРЯДКА КАРТ БОТА
+  state.enemyBoard.forEach(c=>c.canAttack=true);
+  
+  if(!state.isTutorial) drawCard('player');
+  if (state.gameOver) return;
+  
+  let msg = 'Твой ход. Тени ждут.';
+  if (state.turn === 2 && state.enemyHero && state.enemyHero.power === 'damage') {
+      damagePlayer(2);
+      msg = 'Враг использует способность! Твой ход.';
+      if (state.playerHp <= 0) return endGame(false);
+  }
+  
+  log(msg);
+  render();
+  startTimer();
+}
+
+function endGame(win){
+  state.gameOver = true;
+  state.playerTurn = false;
+  state.selectedAttacker = null;
+  actionLock = false;
+  clearInterval(turnTimer);
+  clearTimeout(enemyTurnTimeout);
+  render();
+  document.getElementById('endScreen').classList.remove('hidden');
+  document.getElementById('endText').textContent = win ? 'Ты победил.' : 'Ты пал.';
+  document.getElementById('endTurn').disabled = true;
+}
+
+function showScreen(screenId) {
+    ['mainMenu', 'game', 'deckBuilderScreen', 'shopScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(screenId).classList.remove('hidden');
+    
+    if (screenId === 'game') {
+        document.getElementById('bgMenu').style.opacity = '0';
+        document.getElementById('fogMenu').style.opacity = '0';
+        document.getElementById('statueLeft').style.opacity = '0';
+        document.getElementById('statueRight').style.opacity = '0';
+        document.getElementById('bgGame').style.opacity = '1';
+        playBGM('battle');
+    } else {
+        document.getElementById('bgMenu').style.opacity = '1';
+        document.getElementById('fogMenu').style.opacity = '1';
+        document.getElementById('statueLeft').style.opacity = '1';
+        document.getElementById('statueRight').style.opacity = '1';
+        document.getElementById('bgGame').style.opacity = '0';
+        playBGM('menu');
+    }
+}
+
+let currentEditingHero = null;
+let tempDeck = [];
+
+function openDeckBuilder(heroId) {
+    playSound('click');
+    currentEditingHero = heroId;
+    document.getElementById('currentHeroName').textContent = HEROES[heroId].name;
+    
+    if (heroCustomDecks[heroId] && heroCustomDecks[heroId].length > 0) {
+        tempDeck = [...heroCustomDecks[heroId]];
+    } else {
+        tempDeck = [...HEROES[heroId].cards];
+    }
+    
+    showScreen('deckBuilderScreen');
+    renderDeckBuilder();
+}
+
+function renderDeckBuilder() {
+  const list = document.getElementById('deckList');
+  document.getElementById('deckCount').textContent = tempDeck.length;
+  
+  const allowedCards = CARD_POOL.filter(c => HEROES[currentEditingHero].cards.includes(c.id));
+  
+  list.innerHTML = allowedCards.map(c => {
+    const count = tempDeck.filter(id => id === c.id).length;
+    return `<div class="deck-card-selector">
+      <div class="card" style="transform:scale(0.8); margin-bottom:-15px; cursor:default; animation:none;">
+        <div class="cost">${c.cost}</div><div class="name">${c.name}</div><div class="art">${c.art}</div>
+        <div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div>
+      </div>
+      <div style="display:flex; gap:5px; align-items:center; margin-top:10px;">
+        <button class="btn" onclick="removeCardFromDeck('${c.id}')">-</button>
+        <span style="font-size:14px; font-weight:bold; color:#ffd76b; width:15px; text-align:center;">${count}</span>
+        <button class="btn" onclick="addCardToDeck('${c.id}')">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addCardToDeck(id) {
+  if (tempDeck.length >= 40) return alert('Максимум 40!');
+  if (tempDeck.filter(x => x === id).length >= 3) return alert('Максимум 3 копии!');
+  tempDeck.push(id); renderDeckBuilder();
+}
+function removeCardFromDeck(id) {
+  const idx = tempDeck.indexOf(id); if (idx !== -1) { tempDeck.splice(idx, 1); renderDeckBuilder(); }
+}
+function saveDeck() {
+  if (tempDeck.length < 10) return alert('Минимум 10 карт!');
+  heroCustomDecks[currentEditingHero] = [...tempDeck];
+  localStorage.setItem('shadowHeroDecks', JSON.stringify(heroCustomDecks));
+  alert('Колода сохранена!'); showScreen('mainMenu');
+}
+
+function startGame(isTutorial, mode, heroId) {
+  playSound('click');
+  clearInterval(turnTimer);
+  clearTimeout(enemyTurnTimeout);
+  clearTimeout(tutorialEndTimeout);
+  actionLock = false;
+  showScreen('game');
+  document.getElementById('endScreen').classList.add('hidden');
+  document.getElementById('tutorialOverlay').classList.add('hidden');
+
+  const heroKeys = Object.keys(HEROES);
+  const enemyHeroId = heroKeys[Math.floor(Math.random() * heroKeys.length)];
+
+  state = {
+    playerHp:30, enemyHp:30, mana:2, maxMana:2, playerArmor:0,
+    playerBoard:[], enemyBoard:[], hand:[], deck:[], enemyDeck:[],
+    turn:1, playerTurn:true, isTutorial: isTutorial, tutorialStep: 0, mode: mode,
+    playerHero: HEROES[heroId], enemyHero: HEROES[enemyHeroId],
+    heroPowerUsed: false, selectedAttacker: null, gameOver: false
+  };
+
+  state.deck = makeDeck(heroId);
+  shuffle(state.deck);
+  
+  state.enemyDeck = makeDeck(enemyHeroId);
+  shuffle(state.enemyDeck);
+  
+  for(let i=0;i<4;i++) drawCard('player');
+  
+  render();
+  log(`Герой: ${state.playerHero.name} против ${state.enemyHero.name}.`);
+  startTimer();
+  
+  if (isTutorial) showTutorialStep(1);
+}
+
+function backToMenu() {
+  playSound('click');
+  state.gameOver = true;
+  state.playerTurn = false;
+  state.selectedAttacker = null;
+  actionLock = false;
+  clearInterval(turnTimer);
+  clearTimeout(enemyTurnTimeout);
+  clearTimeout(tutorialEndTimeout);
+  document.getElementById('tutorialOverlay').classList.add('hidden');
+  document.querySelectorAll('.tutorial-tooltip').forEach(t => t.remove());
+  showScreen('mainMenu');
+}
+
+function finishTutorialTurn() {
+  document.getElementById('tutorialOverlay').classList.add('hidden');
+  endTurn();
+  tutorialEndTimeout = setTimeout(() => showTutorialStep(5), 1000);
+}
+
+function showTutorialStep(step) {
+  if (state.gameOver) return;
+  state.tutorialStep = step;
+  const overlay = document.getElementById('tutorialOverlay');
+  const box = overlay.querySelector('.tutorial-box');
+  if (step === 5) {
+      overlay.classList.add('hidden');
+      state.isTutorial = false;
+      log('Обучение завершено. Удачи в бою!');
+      render();
+      startTimer();
+      return;
+  }
+  if (step === 1 || step === 2 || step === 4) {
+      overlay.classList.remove('hidden');
+      if (step === 1) box.innerHTML = `<h2>Мана и Карты</h2><p>Синие цифры — стоимость карты. У тебя есть <b>2 маны</b>. Выкладывай только то, на что хватает.</p><button class="btn" onclick="showTutorialStep(2)">Понятно</button>`;
+      else if (step === 2) {
+          box.innerHTML = `<h2>Твой ход</h2><p>Выложи карту с желтой подсветкой.</p><button class="btn" onclick="document.getElementById('tutorialOverlay').classList.add('hidden'); render();">Скрыть</button>`;
+          render();
+      }
+      else if (step === 4) box.innerHTML = `<h2>Конец хода</h2><p>Нажми кнопку внизу.</p><button class="btn" onclick="finishTutorialTurn()">Завершить</button>`;
+  } else if (step === 3) { overlay.classList.add('hidden'); render(); }
+}
+
+document.getElementById('fullscreenBtn').onclick = function() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else document.exitFullscreen();
+};
+document.getElementById('endTurn').onclick = endTurn;
+initAudio();
+renderMenu();
+</script>
+</body>
+</html>
