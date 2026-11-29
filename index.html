@@ -518,6 +518,12 @@ function startGame(t,m,h){
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
     log(`${HEROES[h].name} против ${HEROES[eid].name}.`); startTimer();
     if(t) showTutorialStep(1);
+ if(m==='pvp'&&!t){ 
+    console.log('Запуск PvP, menuMode =', menuMode);
+    state.playerHero=h; 
+    showScreen('matchmakingScreen'); 
+    connectWebSocket(); 
+    return; 
 }
 function backToMenu(){
     if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:state.myId===1?2:1}));
