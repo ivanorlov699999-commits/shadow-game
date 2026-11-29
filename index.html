@@ -571,7 +571,7 @@ let matchmakingCanceled = false;
 // ========== WEB SOCKET (PvP) ==========
 function connectWebSocket() {
     if (ws && ws.readyState === WebSocket.OPEN) return;
-    ws = new WebSocket('ws://localhost:8080'); // замените на ваш сервер
+    ws = new WebSocket('wss://shadow-pvp-server.onrender.com');
     ws.onopen = () => {
         log('Подключено к серверу');
         ws.send(JSON.stringify({ type: 'find_match', heroId: state.playerHero }));
