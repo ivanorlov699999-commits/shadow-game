@@ -283,9 +283,9 @@
 <!-- МАТЧМЕЙКИНГ -->
 <div class="main-container hidden" id="matchmakingScreen">
   <div class="matchmaking">
-    <h2>Поиск противника...</h2>
+    <h2>Поиск противника</h2>
     <div class="spinner"></div>
-    <p id="matchmakingStatus">Подключение к серверу...</p>
+    <p id="matchmakingStatus">Подключение к серверу</p>
     <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a); margin-top:20px;" onclick="cancelMatchmaking()">Отменить поиск</button>
   </div>
 </div>
@@ -312,7 +312,7 @@
      <div class="chat-container">
     <div class="chat-messages" id="chatMessages"></div>
     <div style="display:flex; gap:4px; margin-top:2px;">
-        <input type="text" id="chatInput" placeholder="Сообщение..." style="flex:1; background:#2a1f3d; border:1px solid #5a3aff; color:white; padding:4px; border-radius:4px; font-size:11px;">
+        <input type="text" id="chatInput" placeholder="Сообщение" style="flex:1; background:#2a1f3d; border:1px solid #5a3aff; color:white; padding:4px; border-radius:4px; font-size:11px;">
         <button class="btn" id="chatSend" style="padding:4px 8px; font-size:10px;">→</button>
     </div>
   </div>
@@ -468,10 +468,10 @@ function addHistory(msg) {
 // ========== WEB SOCKET ==========
 function connectWebSocket(){
     if(ws&&ws.readyState===1)return;
-    document.getElementById('matchmakingStatus').textContent = 'Подключение к серверу...';
+    document.getElementById('matchmakingStatus').textContent = 'Подключение к серверу';
     ws=new WebSocket('wss://shadow-game-quy1.onrender.com');
     ws.onopen=()=>{ 
-        document.getElementById('matchmakingStatus').textContent = 'Ожидание второго игрока...';
+        document.getElementById('matchmakingStatus').textContent = 'Ожидание второго игрока';
         ws.send(JSON.stringify({type:'find_match', heroId:state.playerHero})); 
     };
     ws.onmessage=(event)=>{ const data=JSON.parse(event.data); handleServerMessage(data); };
@@ -515,7 +515,7 @@ function applyOpponentAction(action){
     if(state.gameOver)return;
     switch(action.type){
         case'playCard':{
-            const card={...CARD_POOL.find(c=>c.id===action.cardId)}; card.uid=Math.random(); card.canAttack=false;
+            const card={CARD_POOL.find(c=>c.id===action.cardId)}; card.uid=Math.random(); card.canAttack=false;
             state.enemyBoard.push(card); log(`Противник призвал: ${card.name}`); render(); break;
         }
         case'attack':{
@@ -566,7 +566,7 @@ function showHeroDamageAnimation(isEnemy,amount){
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function makeDeck(heroId){
     let d=[]; const ids = heroCustomDecks[heroId] && heroCustomDecks[heroId].length > 0 ? heroCustomDecks[heroId] : HEROES[heroId].cards;
-    for(let i=0;i<40;i++){const c=CARD_POOL.find(x=>x.id===ids[i%ids.length]); if(c)d.push({...c,uid:Math.random()});}
+    for(let i=0;i<40;i++){const c=CARD_POOL.find(x=>x.id===ids[i%ids.length]); if(c)d.push({c,uid:Math.random()});}
     return d;
 }
 function damagePlayer(a){const b=Math.min(state.playerArmor,a);state.playerArmor-=b;state.playerHp-=(a-b);}
@@ -575,11 +575,11 @@ function drawCard(w){
     if(w==='player'){
         if(state.deck.length===0){ log('Колода пуста!'); damagePlayer(2); if(state.playerHp<=0)endGame(false); return; }
         if(state.hand.length>=15){ const b=state.deck.pop(); log(`Рука переполнена! ${b.name} сгорает.`); damagePlayer(2); if(state.playerHp<=0){endGame(false);return;} render(); return; }
-        state.hand.push({...state.deck.pop(),uid:Math.random()}); playSound('draw');
+        state.hand.push({state.deck.pop(),uid:Math.random()}); playSound('draw');
     }else{
         if(state.enemyDeck.length===0)return;
         const c=state.enemyDeck.pop();
-        if(c.cost<=state.maxMana&&state.enemyBoard.length<10){ state.enemyBoard.push({...c,canAttack:false,justPlayed:true,uid:Math.random()}); log(`Враг призвал: ${c.name}`); }
+        if(c.cost<=state.maxMana&&state.enemyBoard.length<10){ state.enemyBoard.push({c,canAttack:false,justPlayed:true,uid:Math.random()}); log(`Враг призвал: ${c.name}`); }
         else state.enemyDeck.unshift(c);
     }
 }
@@ -618,9 +618,9 @@ function render(){
     e.classList.toggle('targetable',!!state.selectedAttacker&&!state.enemyBoard.some(c=>c.taunt));
     
     document.getElementById('enemyBoard').innerHTML=state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');
-    document.getElementById('playerBoard').innerHTML=...;
+    document.getElementById('playerBoard').innerHTML=;
     if (state.playerBoard.length >= 10) unlock('board_full');
-    document.getElementById('hand').innerHTML=...;
+    document.getElementById('hand').innerHTML=;
     if (state.hand.length >= 10) unlock('hand_full');
     
     let canEndTurn=state.playerTurn&&!state.gameOver;
@@ -639,7 +639,7 @@ function render(){
             state.hand.splice(idx,1); state.mana-=card.cost;
             
             // Болезнь призыва (canAttack=false)
-            state.playerBoard.push({...card,canAttack:false,uid:Math.random()});
+            state.playerBoard.push({card,canAttack:false,uid:Math.random()});
             log(`Ты призвал: ${card.name}`);
             stats.matchSummons++; stats.totalSummons++;
             
@@ -729,14 +729,14 @@ function useHeroPower(){
 function endTurn(){
     if(!state.playerTurn||state.gameOver)return;
     if(state.isPvP){
-        sendAction({type:'endTurn'}); state.playerTurn=false; clearInterval(turnTimer); log('Ожидание...'); render(); return;
+        sendAction({type:'endTurn'}); state.playerTurn=false; clearInterval(turnTimer); log('Ожидание'); render(); return;
     }
     state.playerTurn=false; clearInterval(turnTimer); render(); enemyTurnTimeout=setTimeout(enemyTurn,600);
 }
 function enemyTurn(){
     if(state.gameOver)return;
     drawCard('enemy');
-    [...state.enemyBoard].forEach(c=>{
+    [state.enemyBoard].forEach(c=>{
         if(!c.canAttack||c.hp<=0)return;
         let alive=state.playerBoard.filter(t=>t.hp>0);
         if(alive.length>0){
@@ -923,7 +923,7 @@ let currentEditingHero=null, tempDeck=[];
 function openDeckBuilder(heroId){
     playSound('click'); currentEditingHero=heroId;
     document.getElementById('currentHeroName').textContent=HEROES[heroId].name;
-    tempDeck = heroCustomDecks[heroId] && heroCustomDecks[heroId].length>0 ? [...heroCustomDecks[heroId]] : [...HEROES[heroId].cards];
+    tempDeck = heroCustomDecks[heroId] && heroCustomDecks[heroId].length>0 ? [heroCustomDecks[heroId]] : [HEROES[heroId].cards];
     showScreen('deckBuilderScreen'); renderDeckBuilder();
 }
 function renderDeckBuilder(){
@@ -946,7 +946,7 @@ function renderDeckBuilder(){
 }
 function addCardToDeck(id){ if(tempDeck.length>=40)return alert('Максимум 40!'); if(tempDeck.filter(x=>x===id).length>=3)return alert('Максимум 3 копии!'); tempDeck.push(id); renderDeckBuilder(); }
 function removeCardFromDeck(id){ const idx=tempDeck.indexOf(id); if(idx!==-1){ tempDeck.splice(idx,1); renderDeckBuilder(); } }
-function saveDeck(){ if(tempDeck.length<10)return alert('Минимум 10 карт!'); heroCustomDecks[currentEditingHero]=[...tempDeck]; localStorage.setItem('shadowHeroDecks',JSON.stringify(heroCustomDecks)); alert('Колода сохранена!');unlock('deck_build'); showScreen('mainMenu'); }
+function saveDeck(){ if(tempDeck.length<10)return alert('Минимум 10 карт!'); heroCustomDecks[currentEditingHero]=[tempDeck]; localStorage.setItem('shadowHeroDecks',JSON.stringify(heroCustomDecks)); alert('Колода сохранена!');unlock('deck_build'); showScreen('mainMenu'); }
 // ОБУЧЕНИЕ
 function showTutorialStep(step){
     state.tutorialStep=step;
