@@ -573,6 +573,18 @@ function showTutorialStep(step){
 document.getElementById('fullscreenBtn').onclick=function(){ if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen(); };
 document.getElementById('endTurn').onclick=endTurn;
 initAudio(); renderMenu();
+// Принудительная установка режима при клике на кнопку "Сетевая Игра"
+document.getElementById('btn-pvp').onclick = function() {
+    menuMode = 'pvp';
+    console.log('Режим установлен: pvp');
+    setMenuMode('pvp');
+};
+// Также для кнопки "Против Бота"
+document.getElementById('btn-pve').onclick = function() {
+    menuMode = 'pve';
+    console.log('Режим установлен: pve');
+    setMenuMode('pve');
+};
 </script>
 </body>
 </html>
