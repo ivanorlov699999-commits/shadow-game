@@ -5,8 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
-.history { width:100%; max-height:150px; overflow-y:auto; font-size:9px; color:#8a7aa0; border-top:1px solid #2a1f3d; margin-top:3px; padding:2px; }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+.history .history {
+    width: 100%;
+    max-height: 22px; /* показываем одну строку */
+    overflow: hidden;
+    font-size: 9px;
+    color: #8a7aa0;
+    border-top: 1px solid #2a1f3d;
+    margin-top: 3px;
+    padding: 2px;
+    cursor: pointer;
+    transition: max-height 0.3s ease;
+}
+.history.expanded {
+    max-height: 150px;
+    overflow-y: auto;
+}
   
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
@@ -287,7 +301,7 @@
   </div>
   </div>
   <div class="log" id="log"></div>
- <div class="history" id="history"></div>
+ <div class="history" id="history" onclick="toggleHistory()">Нажмите для просмотра истории</div>
   <div class="end hidden" id="endScreen">
     <h2 id="endText"></h2>
     <button class="btn" onclick="backToMenu()" style="margin-top:15px;">В главное меню</button>
@@ -365,6 +379,12 @@ function addHistory(msg) {
     if (actionHistory.length > 20) actionHistory.pop();
     document.getElementById('history').innerHTML = actionHistory.map(m => '<div>' + m + '</div>').join('');
 }
+  const hist = document.getElementById('history');
+    // Если история свёрнута, показываем только последнее сообщение (первое в массиве)
+    if (!hist.classList.contains('expanded')) {
+        hist.innerHTML = '<div>' + msg + '</div>';
+    }
+    hist.scrollTop = hist.scrollHeight;
 // ========== WEB SOCKET ==========
 function connectWebSocket(){
     if(ws&&ws.readyState===1)return;
@@ -774,6 +794,11 @@ chatSend.onclick = function() {
 };
 chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
 initAudio(); renderMenu();
+ // Сворачивание/разворачивание истории
+function toggleHistory() {
+    const el = document.getElementById('history');
+    el.classList.toggle('expanded');
+}
 </script>
 </body>
 </html>
