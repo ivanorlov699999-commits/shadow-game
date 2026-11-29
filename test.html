@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head><title>Тест WebSocket</title></head>
+<body>
+<button onclick="test()">Подключиться к серверу</button>
+<div id="status"></div>
+<script>
+  function test() {
+    const status = document.getElementById('status');
+    status.innerText = 'Подключаюсь...';
+    const ws = new WebSocket('wss://shadow-game-quy1.onrender.com');
+    ws.onopen = () => {
+      status.innerText = '✅ Подключено!';
+      ws.send(JSON.stringify({type:'find_match', heroId:'test'}));
+    };
+    ws.onmessage = (e) => {
+      status.innerText += ' | Ответ: ' + e.data;
+    };
+    ws.onerror = () => status.innerText = '❌ Ошибка';
+    ws.onclose = (e) => status.innerText = '❌ Закрыто: ' + e.code;
+  }
+</script>
+</body>
+</html>
