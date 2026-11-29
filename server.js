@@ -1,7 +1,7 @@
 const WebSocket = require('ws');
 const wss = new WebSocket.Server({ port: process.env.PORT || 8080 });
 
-let queue = [];
+
 
 wss.on('connection', (ws) => {
   console.log('Новое подключение');
