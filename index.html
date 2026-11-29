@@ -525,19 +525,19 @@ function applyOpponentAction(action){
                 const dmg=attacker.poison?999:attacker.atk; const dmg2=target.poison?999:target.atk;
                 target.hp-=dmg; attacker.hp-=dmg2;
                 log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);
-                showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);stats.matchDamageReceived += dmg;
-                stats.totalDamageReceived += dmg;
+                showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);
+                stats.matchDamageReceived += dmg;stats.totalDamageReceived += dmg;
                 if(target.hp<=0)triggerDeath(target,state.enemyBoard); if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);
                 state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0); render();
             } break;
         }
         case'attackHero':{
             const atk=state.enemyBoard.find(c=>c.uid===action.attackerUid);
-            if(atk){ const dmg=atk.atk; damagePlayer(dmg); log(`${atk.name} атакует героя на ${dmg} урона!`); showHeroDamageAnimation(true,dmg); atk.canAttack=false; render(); if(state.playerHp<=0)endGame(false); } break;
+            if(atk){ const dmg=atk.atk; damagePlayer(dmg);stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg; log(`${atk.name} атакует героя на ${dmg} урона!`); showHeroDamageAnimation(true,dmg); atk.canAttack=false; render(); if(state.playerHp<=0)endGame(false); } break;
         }
         case'heroPower':{
             const p=state.enemyHero;
-            if(p.power==='damage'){ damagePlayer(p.val); log(`Противник использует способность: ${p.val} урона!`); showHeroDamageAnimation(true,p.val); }
+            if(p.power==='damage'){ damagePlayer(p.val);stats.matchDamageReceived += p.val; stats.totalDamageReceived += p.val; log(`Противник использует способность: ${p.val} урона!`); showHeroDamageAnimation(true,p.val); }
             else if(p.power==='heal'){ state.enemyHp=Math.min(30,state.enemyHp+p.val); log(`Противник лечится на ${p.val}!`); }
             else if(p.power==='armor'){ state.enemyArmor=(state.enemyArmor||0)+p.val; }
             else if(p.power==='buff'&&state.enemyBoard.length>0){ state.enemyBoard[0].atk+=p.val; log(`Противник усиливает существо!`); }
@@ -743,9 +743,10 @@ function enemyTurn(){
             t.hp-=dmg; c.hp-=dmg2;
             log(`${c.name} атакует ${t.name} на ${dmg} урона!`);
             showDamageAnimation('playerBoard',t.uid,dmg,true); showDamageAnimation('enemyBoard',c.uid,dmg2,true);
+            stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg;
             if(t.hp<=0)triggerDeath(t,state.enemyBoard); if(c.hp<=0)triggerDeath(c,state.playerBoard);
         }else{
-            const dmg=c.atk; damagePlayer(dmg); log(`${c.name} атакует героя на ${dmg} урона!`); showHeroDamageAnimation(true,dmg);
+            const dmg=c.atk; damagePlayer(dmg); stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg; log(`${c.name} атакует героя на ${dmg} урона!`); showHeroDamageAnimation(true,dmg);
         }
     });
     state.playerBoard=state.playerBoard.filter(t=>t.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);
@@ -891,9 +892,9 @@ function startGame(t,m,h){
     if(t) showTutorialStep(1);
 }
 function backToMenu(){
-    if(state.isPvP&&ws&&ws.readyState===1)...
-    state.gameOver=true; ...
-    saveStats();   // ← добавить
+    saveStats();
+    if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:state.myId===1?2:1}));
+    state.gameOver=true; clearInterval(turnTimer); clearTimeout(enemyTurnTimeout);
     if(ws){ws.close();ws=null;} showScreen('mainMenu');
 }
 function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu'); }
