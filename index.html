@@ -5,17 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
- /* История действий */
-.history {
-    width: 100%;
-    max-height: 80px;
-    overflow-y: auto;
-    font-size: 9px;
-    color: #8a7aa0;
-    border-top: 1px solid #2a1f3d;
-    margin-top: 3px;
-    padding: 2px;
-}
+.history { width:100%; max-height:80px; overflow-y:auto; font-size:9px; color:#8a7aa0; border-top:1px solid #2a1f3d; margin-top:3px; padding:2px; }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   
   body {
@@ -287,8 +277,8 @@
     <button class="btn" id="endTurn" style="font-size:10px; padding:5px 10px;">Завершить ход</button>
     <button class="btn" onclick="backToMenu()" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a); font-size:10px; padding:5px 10px;">Сдаться</button>
   </div>
- <div class="history" id="history"></div>
   <div class="log" id="log"></div>
+ <div class="history" id="history"></div>
   <div class="end hidden" id="endScreen">
     <h2 id="endText"></h2>
     <button class="btn" onclick="backToMenu()" style="margin-top:15px;">В главное меню</button>
@@ -401,6 +391,7 @@ function startPvPGame(firstTurn,deck,opponentDeck){
     state.mode='pvp'; state.playerTurn=firstTurn; state.turn=1; state.mana=firstTurn?3:2; state.maxMana=firstTurn?3:2;
     state.playerHp=30; state.enemyHp=30; state.playerArmor=0; state.playerBoard=[]; state.enemyBoard=[];
     state.hand=deck.slice(0,4); state.deck=deck.slice(4); state.enemyDeck=opponentDeck;
+ actionHistory=[];
     state.heroPowerUsed=false; state.selectedAttacker=null; state.gameOver=false; actionLock=false;
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
     log('Игра началась! Ход '+(firstTurn?'твой':'противника'));
