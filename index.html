@@ -428,7 +428,7 @@ const ACHIEVEMENTS = [
   { id:'win_with_1hp', name:'На волоске', desc:'Победить с 1 HP', icon:'😰' },
   { id:'win_no_damage', name:'Идеальная игра', desc:'Победить без получения урона', icon:'✨' },
   { id:'win_no_losses', name:'Без потерь', desc:'Победить не потеряв существ', icon:'🕊️' },
-  { id:'combo_3', name:'Комбо 3', desc:'3 убийства за один ход', icon:'🔥' },
+  { id:'combo_3', name:'Комбо 3', desc:'3 убийства за один ход', icon:'🔥' }if (stats.maxKillsInOneTurn >= 3) unlock('combo_3');,
   { id:'hand_full', name:'Полная рука', desc:'Иметь 10 карт в руке', icon:'🃏' },
   { id:'board_full', name:'Полный стол', desc:'Иметь 10 существ на столе', icon:'🏰' },
   { id:'tutorial_done', name:'Ученик', desc:'Пройдите обучение', icon:'📖' },
@@ -525,7 +525,7 @@ function applyOpponentAction(action){
                 const dmg=attacker.poison?999:attacker.atk; const dmg2=target.poison?999:target.atk;
                 target.hp-=dmg; attacker.hp-=dmg2;
                 log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);
-                showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);
+                showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg;
                 if(target.hp<=0)triggerDeath(target,state.enemyBoard); if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);
                 state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0); render();
             } break;
@@ -617,8 +617,8 @@ function render(){
     e.classList.toggle('targetable',!!state.selectedAttacker&&!state.enemyBoard.some(c=>c.taunt));
     
     document.getElementById('enemyBoard').innerHTML=state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');
-    document.getElementById('playerBoard').innerHTML=state.playerBoard.map(c=>cardHTML(c,false,false)).join('');
-    document.getElementById('hand').innerHTML=state.hand.map(c=>cardHTML(c,false,true)).join('');
+    document.getElementById('playerBoard').innerHTML=state.playerBoard.map(c=>cardHTML(c,false,false)).join('');if (state.playerBoard.length >= 10) unlock('board_full');
+    document.getElementById('hand').innerHTML=state.hand.map(c=>cardHTML(c,false,true)).join('');if (state.hand.length >= 10) unlock('hand_full');
     
     let canEndTurn=state.playerTurn&&!state.gameOver;
     document.getElementById('endTurn').disabled=!canEndTurn;
@@ -680,7 +680,8 @@ function render(){
             
             attacker.canAttack=false; state.selectedAttacker=null;
             if(state.isPvP)sendAction({type:'attack',attackerUid:attacker.uid,targetUid:target.uid});
-            if(state.isTutorial&&state.tutorialStep===3){state.tutorialStep=4;showTutorialStep(4);}
+            if(state.isTutorial&&state.tutorialStep===3){state.tutorialStep=4;showTutorialStep(5);}
+            unlock('tutorial_done');
             render();
         };
     });
@@ -715,11 +716,11 @@ function useHeroPower(){
     if(p.power==='summon'&&state.playerBoard.length>=10){log('Нет места!');return;}
     state.mana-=2; state.heroPowerUsed=true;
     if(state.isPvP)sendAction({type:'heroPower'});
-    if(p.power==='damage'){state.enemyHp-=p.val;log(`Способность: ${p.val} урона!`);showHeroDamageAnimation(false,p.val);}
-    else if(p.power==='heal'){state.playerHp=Math.min(30,state.playerHp+p.val);log(`Лечение ${p.val}!`);}
-    else if(p.power==='armor'){state.playerArmor+=p.val;log(`Броня ${p.val}!`);}
+    if(p.power==='damage'){state.enemyHp-=p.val;log(`Способность: ${p.val} урона!`);showHeroDamageAnimation(false,p.val);stats.matchDamageDealt+=p.val;stats.totalDamageDealt+=p.val;}
+    else if(p.power==='heal'){state.playerHp=Math.min(30,state.playerHp+p.val);log(`Лечение ${p.val}!`);stats.matchHealed+=p.val;stats.totalHealed+=p.val;}
+    else if(p.power==='armor'){state.playerArmor+=p.val;log(`Броня ${p.val}!`);stats.matchArmorGained+=p.val; stats.totalArmorGained+=p.val;}
     else if(p.power==='buff'){state.playerBoard[0].atk+=p.val;log(`Бафф +${p.val}!`);}
-    else if(p.power==='summon'){state.playerBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log('Призыв!');}
+    else if(p.power==='summon'){state.playerBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log('Призыв!');stats.matchSummons++; stats.totalSummons++;}
     if(state.enemyHp<=0)endGame(true);
     render();
 }
@@ -940,7 +941,7 @@ function renderDeckBuilder(){
 }
 function addCardToDeck(id){ if(tempDeck.length>=40)return alert('Максимум 40!'); if(tempDeck.filter(x=>x===id).length>=3)return alert('Максимум 3 копии!'); tempDeck.push(id); renderDeckBuilder(); }
 function removeCardFromDeck(id){ const idx=tempDeck.indexOf(id); if(idx!==-1){ tempDeck.splice(idx,1); renderDeckBuilder(); } }
-function saveDeck(){ if(tempDeck.length<10)return alert('Минимум 10 карт!'); heroCustomDecks[currentEditingHero]=[...tempDeck]; localStorage.setItem('shadowHeroDecks',JSON.stringify(heroCustomDecks)); alert('Колода сохранена!'); showScreen('mainMenu'); }
+function saveDeck(){ if(tempDeck.length<10)return alert('Минимум 10 карт!'); heroCustomDecks[currentEditingHero]=[...tempDeck]; localStorage.setItem('shadowHeroDecks',JSON.stringify(heroCustomDecks)); alert('Колода сохранена!');unlock('deck_build'); showScreen('mainMenu'); }
 // ОБУЧЕНИЕ
 function showTutorialStep(step){
     state.tutorialStep=step;
@@ -972,6 +973,7 @@ chatSend.onclick = function() {
     if (!text || !state.isPvP || !ws || ws.readyState !== 1) return;
     ws.send(JSON.stringify({ type: 'chat', text: text }));
     addChatMessage('Вы', text);
+    unlock('chat_message');
     chatInput.value = '';
 };
 chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
