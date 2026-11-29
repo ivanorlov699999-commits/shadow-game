@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
+ /* История действий */
+.history {
+    width: 100%;
+    max-height: 80px;
+    overflow-y: auto;
+    font-size: 9px;
+    color: #8a7aa0;
+    border-top: 1px solid #2a1f3d;
+    margin-top: 3px;
+    padding: 2px;
+}
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   
   body {
@@ -276,6 +287,7 @@
     <button class="btn" id="endTurn" style="font-size:10px; padding:5px 10px;">Завершить ход</button>
     <button class="btn" onclick="backToMenu()" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a); font-size:10px; padding:5px 10px;">Сдаться</button>
   </div>
+ <div class="history" id="history"></div>
   <div class="log" id="log"></div>
   <div class="end hidden" id="endScreen">
     <h2 id="endText"></h2>
@@ -348,6 +360,12 @@ let state={playerHp:30,enemyHp:30,mana:2,maxMana:2,playerArmor:0,playerBoard:[],
 let heroCustomDecks = {}; 
 try { heroCustomDecks = JSON.parse(localStorage.getItem('shadowHeroDecks')) || {}; } catch(e) { heroCustomDecks = {}; }
 let turnTimer=null, timeLeft=20, menuMode='pve', actionLock=false, enemyTurnTimeout=null, ws=null;
+ let actionHistory = [];
+function addHistory(msg) {
+    actionHistory.unshift(msg);
+    if (actionHistory.length > 20) actionHistory.pop();
+    document.getElementById('history').innerHTML = actionHistory.map(m => '<div>' + m + '</div>').join('');
+}
 // ========== WEB SOCKET ==========
 function connectWebSocket(){
     if(ws&&ws.readyState===1)return;
