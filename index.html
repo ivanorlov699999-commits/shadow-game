@@ -223,6 +223,21 @@
   }
   .end h2 { font-size: 18px; margin-bottom: 15px; color: #b89aff; }
   .hidden { display: none !important; }
+    /* Прокрутка для мобильных */
+  @media (max-width: 768px) {
+    body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .main-container {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      max-height: 100vh;
+    }
+    .statue-container {
+      display: none;
+    }
+  }
 </style>
 <base target="_blank">
 </head>
