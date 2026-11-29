@@ -468,7 +468,10 @@ function drawCard(w){
         else state.enemyDeck.unshift(c);
     }
 }
-function log(m){document.getElementById('log').textContent=m;}
+function log(m){
+    addHistory(m);
+    document.getElementById('log').textContent=m;
+}
 function cardHTML(c,i,h){
     let cls=['card']; if(i)cls.push('enemy'); if(h&&c.cost>state.mana)cls.push('disabled'); if(c.taunt)cls.push('taunt');
     if(!i&&!h){ if(state.selectedAttacker===c)cls.push('selected-attacker'); else if(c.canAttack)cls.push('can-attack-player'); }
@@ -476,7 +479,7 @@ function cardHTML(c,i,h){
     if(h&&state.isTutorial&&state.tutorialStep===2&&c.cost<=state.mana)cls.push('tutorial-highlight');
     
     let sleepHtml = '';
-    if (!h && !c.canAttack) sleepHtml = '<div class="sleep-indicator">Z</div>';
+    if (!h && !i && !c.canAttack) sleepHtml = '<div class="sleep-indicator">Z</div>';
     
     let d=c.desc; if(c.poison)d='☠️ '+d;
     return `<div class="${cls.join(' ')}" data-uid="${c.uid}">
