@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
-  /* ========== БАЗОВЫЕ СТИЛИ ========== */
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
@@ -13,7 +12,6 @@
     min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative;
     -webkit-overflow-scrolling: touch;
   }
-  /* ========== ФОН И АТМОСФЕРА ========== */
   .menu-bg {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
     background: radial-gradient(circle at 50% 30%, #1a0a2e 0%, #050308 70%);
@@ -23,14 +21,12 @@
     background: radial-gradient(circle at 50% 50%, rgba(60,20,100,0.2) 0%, transparent 60%);
     animation: fogMove 30s infinite alternate ease-in-out; z-index: -1; pointer-events: none;
   }
-  .statue-container { display: none; } /* скрываем статуи на мобильных для экономии места */
+  .statue-container { display: none; }
   .game-bg {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
     background-color: #020305; opacity: 0; transition: opacity 0.5s;
   }
   @keyframes fogMove { 0% { transform: translate(0,0); } 100% { transform: translate(5%,10%); } }
-
-  /* ========== ОСНОВНЫЕ КОНТЕЙНЕРЫ ========== */
   .main-container {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     width: 100%; max-width: 1200px; margin: 0 auto; padding: 5px; position: relative; z-index: 1;
@@ -45,8 +41,6 @@
   header { text-align: center; margin-bottom: 5px; z-index: 10; }
   h1 { font-size: 24px; letter-spacing: 2px; color: #b89aff; text-shadow: 0 0 20px rgba(184,154,255,0.8); margin-bottom: 5px; font-family: 'Impact', sans-serif; text-transform: uppercase; }
   @media (min-width: 768px) { h1 { font-size: 32px; } .statue-container { display: flex; } }
-
-  /* ========== ГЛАВНОЕ МЕНЮ ========== */
   .hs-menu { display: flex; flex-direction: column; align-items: center; width: 100%; gap: 10px; }
   .mode-switch { display: flex; gap: 8px; background: rgba(0,0,0,0.5); padding: 4px; border-radius: 10px; border: 1px solid #3a2a5a; }
   .mode-btn { padding: 6px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 13px; transition: all 0.2s; color: #a89ac0; }
@@ -67,14 +61,10 @@
   .btn { background: linear-gradient(160deg,#5a3aff,#3a2a9a); color:#fff; border:none; padding:8px 14px; border-radius:6px; font-size:11px; cursor:pointer; font-weight:600; transition: all 0.2s; text-transform: uppercase; letter-spacing:1px; }
   .btn:active { transform: scale(0.96); }
   .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
-
-  /* ========== СЕТЕВАЯ ИГРА ========== */
   .matchmaking { text-align: center; padding: 20px; }
   .matchmaking h2 { font-size: 18px; margin-bottom: 15px; }
   .matchmaking .spinner { width: 40px; height: 40px; border: 4px solid #3a2a5a; border-top-color: #b89aff; border-radius: 50%; animation: spin 1s linear infinite; margin: 15px auto; }
   @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ========== ИГРОВОЙ ЭКРАН ========== */
   .board { width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: space-between; max-height: 80vh; }
   .row { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; min-height: 80px; align-items: center; padding: 4px; }
   .portrait-area { display: flex; align-items: center; justify-content: center; margin: 2px 0; }
@@ -86,8 +76,6 @@
   .hero-portrait.enemy { border-color: #ff3333; box-shadow: 0 0 15px rgba(255,50,50,0.6); }
   .hero-portrait.targetable { animation: pulseTarget 1s infinite; border-color: #ffaa00; box-shadow: 0 0 30px #ffaa00; cursor: crosshair; }
   @keyframes pulseTarget { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
-
-  /* ========== КАРТЫ (мобильные) ========== */
   .card {
     width: 55px; height: 80px; border-radius: 6px; padding: 3px;
     background: linear-gradient(160deg, #2a1f3d, #1a1226);
@@ -96,8 +84,7 @@
     display: flex; flex-direction: column;
     box-shadow: 0 2px 4px rgba(0,0,0,0.8);
     animation: cardAppear 0.3s ease-out forwards;
-    user-select: none;
-    font-size: 8px;
+    user-select: none; font-size: 8px;
   }
   @keyframes cardAppear { from { transform: translateY(10px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
   .card:active { transform: scale(0.95) !important; }
@@ -112,6 +99,12 @@
   .card .art { font-size:18px; text-align:center; margin:1px 0; }
   .card .stats { display:flex; justify-content:space-between; font-size:9px; margin-top:auto; font-weight:bold; }
   .card .atk { color:#ff9b6b; } .card .hp { color:#6bff9b; }
+  .damage-flash { animation: damageFlash 0.3s ease-out; }
+  @keyframes damageFlash { 0% { background: #ff0000; transform: scale(1); } 50% { background: #ff4444; transform: scale(0.9); } 100% { background: linear-gradient(160deg,#2a1f3d,#1a1226); transform: scale(1); } }
+  .hp-change { position: absolute; font-size: 14px; font-weight: bold; pointer-events: none; animation: floatUp 0.8s ease-out forwards; }
+  .hp-change.damage { color: #ff4444; }
+  .hp-change.heal { color: #44ff44; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-30px); } }
   @media (min-width: 768px) {
     .card { width: 75px; height: 110px; padding: 6px; font-size: 11px; }
     .card .cost { width:22px; height:22px; font-size:11px; }
@@ -120,10 +113,7 @@
     .card .stats { font-size:12px; }
     .hero-portrait { width:100px; height:100px; font-size:50px; }
     .btn { padding:10px 20px; font-size:14px; }
-    .menu-footer-btns { gap:15px; }
   }
-
-  /* ========== HUD ========== */
   .hud {
     display: flex; justify-content: space-between; align-items: center; width: 100%; 
     margin: 2px auto; padding: 3px 8px; background: rgba(10,15,25,0.85); border-radius: 8px; 
@@ -150,12 +140,10 @@
 </div>
 <button id="soundToggle" title="Звук">🔇</button>
 
-<!-- Фоны -->
 <div class="menu-bg" id="bgMenu"></div>
 <div class="menu-fog" id="fogMenu"></div>
 <div class="game-bg" id="bgGame" style="opacity:0;"></div>
 
-<!-- Главное меню -->
 <div class="main-container" id="mainMenu">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
   <div class="hs-menu">
@@ -172,7 +160,6 @@
   </div>
 </div>
 
-<!-- Поиск матча -->
 <div class="main-container hidden" id="matchmakingScreen">
   <div class="matchmaking">
     <h2>Поиск противника...</h2>
@@ -182,7 +169,6 @@
   </div>
 </div>
 
-<!-- Игровой экран -->
 <div class="main-container hidden" id="game">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
   <div class="hud" id="hud">
@@ -217,7 +203,7 @@
 </div>
 
 <script>
-// ========== ЗВУК (упрощённо) ==========
+// ========== ЗВУК ==========
 let audioCtx=null, isSoundOn=false;
 function initAudio(){if(audioCtx)return;audioCtx=new(window.AudioContext||window.webkitAudioContext)();document.getElementById('audioPrompt').addEventListener('click',()=>{if(audioCtx.state==='suspended')audioCtx.resume();document.getElementById('audioPrompt').style.display='none';isSoundOn=true;document.getElementById('soundToggle').textContent='🔊';document.getElementById('soundToggle').style.background='rgba(90,58,255,0.8)';},{once:true});}
 function playNote(f,d,v=0.08){if(!audioCtx||!isSoundOn)return;const t=audioCtx.currentTime;const o=audioCtx.createOscillator();const g=audioCtx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+d+0.1);}
@@ -236,7 +222,9 @@ function connectWebSocket(){if(ws&&ws.readyState===1)return;ws=new WebSocket('ws
 function handleServerMessage(data){switch(data.type){case'match_found':state.isPvP=true;state.myId=data.playerId;state.playerHero=HEROES[data.heroId];state.enemyHero=HEROES[data.opponentHeroId];startPvPGame(data.firstTurn,data.deck,data.opponentDeck);break;case'action':applyOpponentAction(data.action);break;case'game_over':endGame(data.winner===state.myId);break;case'error':alert(data.message);backToMenu();break;}}
 function sendAction(action){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'player_action',action}));}
 function startPvPGame(firstTurn,deck,opponentDeck){state.mode='pvp';state.playerTurn=firstTurn;state.turn=1;state.mana=firstTurn?3:2;state.maxMana=firstTurn?3:2;state.playerHp=30;state.enemyHp=30;state.playerArmor=0;state.playerBoard=[];state.enemyBoard=[];state.hand=deck.slice(0,4);state.deck=deck.slice(4);state.enemyDeck=opponentDeck;state.heroPowerUsed=false;state.selectedAttacker=null;state.gameOver=false;actionLock=false;showScreen('game');document.getElementById('endScreen').classList.add('hidden');render();log('Игра началась! Ход '+(firstTurn?'твой':'противника'));if(state.playerTurn)startTimer();}
-function applyOpponentAction(action){if(state.gameOver)return;switch(action.type){case'playCard':{const card={...CARD_POOL.find(c=>c.id===action.cardId)};card.uid=Math.random();state.enemyBoard.push(card);log(`Противник призвал: ${card.name}`);render();break;}case'attack':{const attacker=state.enemyBoard.find(c=>c.uid===action.attackerUid);const target=state.playerBoard.find(c=>c.uid===action.targetUid);if(attacker&&target){if(attacker.poison)target.hp-=999;else target.hp-=attacker.atk;if(target.poison)attacker.hp-=999;else attacker.hp-=target.atk;if(target.hp<=0)triggerDeath(target,state.enemyBoard);if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);render();}break;}case'attackHero':{const atk=state.enemyBoard.find(c=>c.uid===action.attackerUid);if(atk){damagePlayer(atk.atk);atk.canAttack=false;render();if(state.playerHp<=0)endGame(false);}break;}case'heroPower':{const p=state.enemyHero;if(p.power==='damage')damagePlayer(p.val);else if(p.power==='heal')state.enemyHp=Math.min(30,state.enemyHp+p.val);else if(p.power==='armor')state.enemyArmor=(state.enemyArmor||0)+p.val;else if(p.power==='buff'&&state.enemyBoard.length>0)state.enemyBoard[0].atk+=p.val;else if(p.power==='summon')state.enemyBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log(`Противник использует способность!`);render();break;}case'endTurn':{state.playerTurn=true;state.turn++;state.maxMana=Math.min(10,state.maxMana+1);state.mana=state.maxMana;state.heroPowerUsed=false;state.playerBoard.forEach(c=>c.canAttack=true);drawCard('player');render();log('Твой ход!');startTimer();break;}}}
+function applyOpponentAction(action){if(state.gameOver)return;switch(action.type){case'playCard':{const card={...CARD_POOL.find(c=>c.id===action.cardId)};card.uid=Math.random();state.enemyBoard.push(card);log(`Противник призвал: ${card.name}`);render();break;}case'attack':{const attacker=state.enemyBoard.find(c=>c.uid===action.attackerUid);const target=state.playerBoard.find(c=>c.uid===action.targetUid);if(attacker&&target){const dmg=attacker.poison?999:attacker.atk;const dmg2=target.poison?999:target.atk;target.hp-=dmg;attacker.hp-=dmg2;log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);showDamageAnimation('playerBoard',target.uid,dmg,true);showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);if(target.hp<=0)triggerDeath(target,state.enemyBoard);if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);render();}break;}case'attackHero':{const atk=state.enemyBoard.find(c=>c.uid===action.attackerUid);if(atk){const dmg=atk.atk;damagePlayer(dmg);log(`${atk.name} атакует героя на ${dmg} урона!`);showHeroDamageAnimation(true,dmg);atk.canAttack=false;render();if(state.playerHp<=0)endGame(false);}break;}case'heroPower':{const p=state.enemyHero;if(p.power==='damage'){damagePlayer(p.val);log(`Противник использует способность: ${p.val} урона!`);showHeroDamageAnimation(true,p.val);}else if(p.power==='heal'){state.enemyHp=Math.min(30,state.enemyHp+p.val);log(`Противник лечится на ${p.val}!`);}else if(p.power==='armor'){state.enemyArmor=(state.enemyArmor||0)+p.val;}else if(p.power==='buff'&&state.enemyBoard.length>0){state.enemyBoard[0].atk+=p.val;log(`Противник усиливает существо!`);}else if(p.power==='summon'){state.enemyBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log('Противник призывает скелета!');}render();break;}case'endTurn':{state.playerTurn=true;state.turn++;state.maxMana=Math.min(10,state.maxMana+1);state.mana=state.maxMana;state.heroPowerUsed=false;state.playerBoard.forEach(c=>c.canAttack=true);drawCard('player');render();log('Твой ход!');startTimer();break;}}}
+function showDamageAnimation(boardId,uid,amount,isDamage){const board=document.getElementById(boardId);const card=board.querySelector(`.card[data-uid="${uid}"]`);if(!card)return;card.classList.add('damage-flash');const el=document.createElement('div');el.className='hp-change'+(isDamage?' damage':' heal');el.textContent=(isDamage?'-':'+')+amount;card.appendChild(el);setTimeout(()=>{card.classList.remove('damage-flash');el.remove();},800);}
+function showHeroDamageAnimation(isEnemy,amount){const portrait=document.getElementById(isEnemy?'playerPortrait':'enemyPortrait');if(!portrait)return;portrait.classList.add('damage-flash');const el=document.createElement('div');el.className='hp-change damage';el.textContent='-'+amount;el.style.position='absolute';el.style.top='-10px';el.style.left='50%';el.style.transform='translateX(-50%)';portrait.appendChild(el);setTimeout(()=>{portrait.classList.remove('damage-flash');el.remove();},800);}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function makeDeck(heroId){let d=[];const ids=HEROES[heroId].cards;for(let i=0;i<40;i++){const c=CARD_POOL.find(x=>x.id===ids[i%ids.length]);if(c)d.push({...c,uid:Math.random()});}return d;}
 function damagePlayer(a){const b=Math.min(state.playerArmor,a);state.playerArmor-=b;state.playerHp-=(a-b);}
@@ -245,14 +233,14 @@ function drawCard(w){if(w==='player'){if(state.deck.length===0){log('Колод�
 function log(m){document.getElementById('log').textContent=m;}
 function cardHTML(c,i,h){let cls=['card'];if(i)cls.push('enemy');if(h&&c.cost>state.mana)cls.push('disabled');if(c.taunt)cls.push('taunt');if(!i&&!h){if(state.selectedAttacker===c)cls.push('selected-attacker');else if(c.canAttack)cls.push('can-attack-player');}if(i&&!h&&state.selectedAttacker)cls.push('targetable');let d=c.desc;if(c.poison)d='☠️ '+d;return`<div class="${cls.join(' ')}" data-uid="${c.uid}"><div class="cost">${c.cost}</div><div class="name">${c.name}</div><div class="art">${c.art}</div><div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div></div>`;}
 function render(){document.getElementById('enemyHp').textContent=Math.max(0,state.enemyHp);document.getElementById('playerHp').textContent=Math.max(0,state.playerHp);document.getElementById('playerArmor').textContent=state.playerArmor>0?`🛡${state.playerArmor}`:'';document.getElementById('mana').textContent=`${state.mana}/${state.maxMana}`;document.getElementById('turnNum').textContent=state.turn;document.getElementById('playerPortrait').textContent=state.playerHero?state.playerHero.icon:'🧙‍♀️';document.getElementById('enemyPortrait').textContent=state.enemyHero?state.enemyHero.icon:'👹';const e=document.getElementById('enemyPortrait');e.classList.toggle('targetable',!!state.selectedAttacker&&!state.enemyBoard.some(c=>c.taunt));document.getElementById('enemyBoard').innerHTML=state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');document.getElementById('playerBoard').innerHTML=state.playerBoard.map(c=>cardHTML(c,false,false)).join('');document.getElementById('hand').innerHTML=state.hand.map(c=>cardHTML(c,false,true)).join('');let canEndTurn=state.playerTurn&&!state.gameOver;document.getElementById('endTurn').disabled=!canEndTurn;document.getElementById('heroPowerBtn').disabled=!state.playerTurn||state.gameOver||state.heroPowerUsed||state.mana<2;
-document.querySelectorAll('#hand .card').forEach(el=>{el.ontouchend=(e)=>{e.preventDefault();if(!state.playerTurn||state.gameOver||actionLock)return;const uid=+el.dataset.uid;const card=state.hand.find(c=>c.uid===uid);if(!card||card.cost>state.mana)return;if(state.playerBoard.length>=10){log('Максимум 10 существ!');return;}if(state.isPvP){const idx=state.hand.indexOf(card);if(idx===-1)return;state.hand.splice(idx,1);state.mana-=card.cost;state.playerBoard.push({...card,canAttack:true,uid:Math.random()});log(`Ты призвал: ${card.name}`);sendAction({type:'playCard',cardId:card.id});render();}else{const idx=state.hand.indexOf(card);if(idx===-1)return;state.hand.splice(idx,1);state.mana-=card.cost;state.playerBoard.push({...card,canAttack:true,uid:Math.random()});log(`Ты призвал: ${card.name}`);render();}};});
-document.querySelectorAll('#playerBoard .card').forEach(el=>{el.ontouchend=(e)=>{e.preventDefault();if(!state.playerTurn||state.gameOver)return;const uid=+el.dataset.uid;const card=state.playerBoard.find(c=>c.uid===uid);if(card&&card.canAttack){state.selectedAttacker=card;log(`Выбран ${card.name}. Тапните по врагу.`);render();}};});
-document.querySelectorAll('#enemyBoard .card').forEach(el=>{el.ontouchend=(e)=>{e.preventDefault();if(!state.playerTurn||state.gameOver||!state.selectedAttacker)return;const uid=+el.dataset.uid;const target=state.enemyBoard.find(c=>c.uid===uid);if(!target)return;if(state.enemyBoard.some(c=>c.taunt)&&!target.taunt){log('Атакуйте провокатора!');return;}const attacker=state.selectedAttacker;if(attacker.poison)target.hp-=999;else target.hp-=attacker.atk;if(target.poison)attacker.hp-=999;else attacker.hp-=target.atk;log(`${attacker.name} vs ${target.name}`);if(target.hp<=0)triggerDeath(target,state.playerBoard);if(attacker.hp<=0)triggerDeath(attacker,state.enemyBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);attacker.canAttack=false;state.selectedAttacker=null;if(state.isPvP)sendAction({type:'attack',attackerUid:attacker.uid,targetUid:target.uid});render();};});
-e.ontouchend=(ev)=>{ev.preventDefault();if(!state.playerTurn||state.gameOver||!state.selectedAttacker)return;if(state.enemyBoard.some(c=>c.taunt)){log('Сначала уберите провокатора!');return;}const attacker=state.selectedAttacker;state.enemyHp-=attacker.atk;log(`${attacker.name} бьёт героя!`);attacker.canAttack=false;state.selectedAttacker=null;if(state.isPvP)sendAction({type:'attackHero',attackerUid:attacker.uid});if(state.enemyHp<=0)endGame(true);render();};
-document.body.addEventListener('touchend',(e)=>{if(state.selectedAttacker){state.selectedAttacker=null;render();}},{passive:true});}
-function useHeroPower(){if(!state.playerTurn||state.gameOver||actionLock||state.heroPowerUsed||state.mana<2||!state.playerHero)return;let p=state.playerHero;if(p.power==='buff'&&state.playerBoard.length===0){log('Нет цели!');return;}if(p.power==='summon'&&state.playerBoard.length>=10){log('Нет места!');return;}state.mana-=2;state.heroPowerUsed=true;if(state.isPvP)sendAction({type:'heroPower'});if(p.power==='damage'){state.enemyHp-=p.val;log(`Урон ${p.val}!`);}else if(p.power==='heal'){state.playerHp=Math.min(30,state.playerHp+p.val);log(`Лечение ${p.val}!`);}else if(p.power==='armor'){state.playerArmor+=p.val;log(`Броня ${p.val}!`);}else if(p.power==='buff'){state.playerBoard[0].atk+=p.val;log(`Бафф +${p.val}!`);}else if(p.power==='summon'){state.playerBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log('Призыв!');}if(state.enemyHp<=0)endGame(true);render();}
+document.querySelectorAll('#hand .card').forEach(el=>{el.ontouchend=(ev)=>{ev.preventDefault();if(!state.playerTurn||state.gameOver||actionLock)return;const uid=+el.dataset.uid;const card=state.hand.find(c=>c.uid===uid);if(!card||card.cost>state.mana)return;if(state.playerBoard.length>=10){log('Максимум 10 существ!');return;}if(state.isPvP){const idx=state.hand.indexOf(card);if(idx===-1)return;state.hand.splice(idx,1);state.mana-=card.cost;state.playerBoard.push({...card,canAttack:true,uid:Math.random()});log(`Ты призвал: ${card.name}`);sendAction({type:'playCard',cardId:card.id});render();}else{const idx=state.hand.indexOf(card);if(idx===-1)return;state.hand.splice(idx,1);state.mana-=card.cost;state.playerBoard.push({...card,canAttack:true,uid:Math.random()});log(`Ты призвал: ${card.name}`);render();}};});
+document.querySelectorAll('#playerBoard .card').forEach(el=>{el.ontouchend=(ev)=>{ev.preventDefault();if(!state.playerTurn||state.gameOver)return;const uid=+el.dataset.uid;const card=state.playerBoard.find(c=>c.uid===uid);if(card&&card.canAttack){state.selectedAttacker=card;log(`Выбран ${card.name}. Тапните по врагу.`);render();}};});
+document.querySelectorAll('#enemyBoard .card').forEach(el=>{el.ontouchend=(ev)=>{ev.preventDefault();if(!state.playerTurn||state.gameOver||!state.selectedAttacker)return;const uid=+el.dataset.uid;const target=state.enemyBoard.find(c=>c.uid===uid);if(!target)return;if(state.enemyBoard.some(c=>c.taunt)&&!target.taunt){log('Атакуйте провокатора!');return;}const attacker=state.selectedAttacker;const dmg=attacker.poison?999:attacker.atk;const dmg2=target.poison?999:target.atk;target.hp-=dmg;attacker.hp-=dmg2;log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);showDamageAnimation('enemyBoard',target.uid,dmg,true);showDamageAnimation('playerBoard',attacker.uid,dmg2,true);if(target.hp<=0)triggerDeath(target,state.playerBoard);if(attacker.hp<=0)triggerDeath(attacker,state.enemyBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);attacker.canAttack=false;state.selectedAttacker=null;if(state.isPvP)sendAction({type:'attack',attackerUid:attacker.uid,targetUid:target.uid});render();};});
+e.ontouchend=(ev)=>{ev.preventDefault();if(!state.playerTurn||state.gameOver||!state.selectedAttacker)return;if(state.enemyBoard.some(c=>c.taunt)){log('Сначала уберите провокатора!');return;}const attacker=state.selectedAttacker;const dmg=attacker.atk;state.enemyHp-=dmg;log(`${attacker.name} атакует героя на ${dmg} урона!`);showHeroDamageAnimation(false,dmg);attacker.canAttack=false;state.selectedAttacker=null;if(state.isPvP)sendAction({type:'attackHero',attackerUid:attacker.uid});if(state.enemyHp<=0)endGame(true);render();};
+document.body.addEventListener('touchend',(ev)=>{if(state.selectedAttacker&&!ev.target.closest('.card, .hero-portrait')){state.selectedAttacker=null;render();}},{passive:true});}
+function useHeroPower(){if(!state.playerTurn||state.gameOver||actionLock||state.heroPowerUsed||state.mana<2||!state.playerHero)return;let p=state.playerHero;if(p.power==='buff'&&state.playerBoard.length===0){log('Нет цели!');return;}if(p.power==='summon'&&state.playerBoard.length>=10){log('Нет места!');return;}state.mana-=2;state.heroPowerUsed=true;if(state.isPvP)sendAction({type:'heroPower'});if(p.power==='damage'){state.enemyHp-=p.val;log(`Способность: ${p.val} урона!`);showHeroDamageAnimation(false,p.val);}else if(p.power==='heal'){state.playerHp=Math.min(30,state.playerHp+p.val);log(`Лечение ${p.val}!`);}else if(p.power==='armor'){state.playerArmor+=p.val;log(`Броня ${p.val}!`);}else if(p.power==='buff'){state.playerBoard[0].atk+=p.val;log(`Бафф +${p.val}!`);}else if(p.power==='summon'){state.playerBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log('Призыв!');}if(state.enemyHp<=0)endGame(true);render();}
 function endTurn(){if(!state.playerTurn||state.gameOver)return;if(state.isPvP){sendAction({type:'endTurn'});state.playerTurn=false;clearInterval(turnTimer);log('Ожидание...');render();return;}state.playerTurn=false;clearInterval(turnTimer);render();enemyTurnTimeout=setTimeout(enemyTurn,600);}
-function enemyTurn(){if(state.gameOver)return;drawCard('enemy');[...state.enemyBoard].forEach(c=>{if(!c.canAttack||c.hp<=0)return;let alive=state.playerBoard.filter(t=>t.hp>0);if(alive.length>0){let t=alive.find(x=>x.taunt)||alive[0];if(c.poison)t.hp-=999;else t.hp-=c.atk;if(t.poison)c.hp-=999;else c.hp-=t.atk;if(t.hp<=0)triggerDeath(t,state.enemyBoard);if(c.hp<=0)triggerDeath(c,state.playerBoard);}else damagePlayer(c.atk);});state.playerBoard=state.playerBoard.filter(t=>t.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);if(state.playerHp<=0)endGame(false);state.turn++;state.maxMana=Math.min(10,state.maxMana+1);state.mana=state.maxMana;state.playerTurn=true;state.heroPowerUsed=false;state.playerBoard.forEach(c=>c.canAttack=true);state.enemyBoard.forEach(c=>c.canAttack=true);drawCard('player');log('Твой ход.');render();startTimer();}
+function enemyTurn(){if(state.gameOver)return;drawCard('enemy');[...state.enemyBoard].forEach(c=>{if(!c.canAttack||c.hp<=0)return;let alive=state.playerBoard.filter(t=>t.hp>0);if(alive.length>0){let t=alive.find(x=>x.taunt)||alive[0];const dmg=c.poison?999:c.atk;const dmg2=t.poison?999:t.atk;t.hp-=dmg;c.hp-=dmg2;log(`${c.name} атакует ${t.name} на ${dmg} урона!`);showDamageAnimation('playerBoard',t.uid,dmg,true);showDamageAnimation('enemyBoard',c.uid,dmg2,true);if(t.hp<=0)triggerDeath(t,state.enemyBoard);if(c.hp<=0)triggerDeath(c,state.playerBoard);}else{const dmg=c.atk;damagePlayer(dmg);log(`${c.name} атакует героя на ${dmg} урона!`);showHeroDamageAnimation(true,dmg);}});state.playerBoard=state.playerBoard.filter(t=>t.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);if(state.playerHp<=0)endGame(false);state.turn++;state.maxMana=Math.min(10,state.maxMana+1);state.mana=state.maxMana;state.playerTurn=true;state.heroPowerUsed=false;state.playerBoard.forEach(c=>c.canAttack=true);state.enemyBoard.forEach(c=>c.canAttack=true);drawCard('player');log('Твой ход.');render();startTimer();}
 function endGame(w){if(state.gameOver)return;if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:w?state.myId:(state.myId===1?2:1)}));state.gameOver=true;state.playerTurn=false;state.selectedAttacker=null;actionLock=false;clearInterval(turnTimer);clearTimeout(enemyTurnTimeout);render();document.getElementById('endScreen').classList.remove('hidden');document.getElementById('endText').textContent=w?'Ты победил.':'Ты пал.';document.getElementById('endTurn').disabled=true;}
 function showScreen(id){['mainMenu','game','matchmakingScreen'].forEach(i=>document.getElementById(i).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='game'){document.getElementById('bgMenu').style.opacity='0';document.getElementById('fogMenu').style.opacity='0';document.getElementById('bgGame').style.opacity='1';}else{document.getElementById('bgMenu').style.opacity='1';document.getElementById('fogMenu').style.opacity='1';document.getElementById('bgGame').style.opacity='0';}}
 function renderMenu(){document.getElementById('heroShowcase').innerHTML=Object.keys(HEROES).map(k=>`<div class="hero-slot" ontouchend="startGame(false,'${menuMode}','${k}')"><div class="hero-slot-portrait">${HEROES[k].icon}</div><div class="hero-name">${HEROES[k].name}</div><div class="hero-desc">${HEROES[k].desc}</div><div class="hero-play-btn">Играть</div></div>`).join('');}
