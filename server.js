@@ -1,17 +1,11 @@
 const WebSocket = require('ws');
 const wss = new WebSocket.Server({ port: process.env.PORT || 8080 });
 
-
+let queue = [];
 
 wss.on('connection', (ws) => {
   console.log('Новое подключение');
-
-  // Удаляем из очереди все предыдущие сокеты этого же пользователя (по IP или просто все старые)
-  // Для простоты очищаем очередь при каждом новом подключении (если она не пуста, удаляем всех кроме нового)
-  // Но лучше удалять только сокеты, которые уже закрыты
-  // Для надежности просто очистим всю очередь каждый раз:
-  queue = [];
-
+  
   ws.on('message', (msg) => {
     console.log('Получено сообщение:', msg.toString());
     try {
@@ -46,9 +40,10 @@ wss.on('connection', (ws) => {
           console.log('Игрок добавлен в очередь');
         }
       } else if (data.type === 'player_action') {
-        // Пересылаем оппоненту
-        if (ws.opponent && ws.opponent.readyState === WebSocket.OPEN) {
-          ws.opponent.send(JSON.stringify({ type: 'action', action: data.action }));
+        // Пересылаем оппоненту (ищем в очереди)
+        const opponent = queue.find(w => w !== ws && w.readyState === WebSocket.OPEN);
+        if (opponent) {
+          opponent.send(JSON.stringify({ type: 'action', action: data.action }));
         }
       }
     } catch (e) {
