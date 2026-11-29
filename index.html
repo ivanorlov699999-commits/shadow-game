@@ -527,7 +527,8 @@ function applyOpponentAction(action){
                 log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);
                 showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);
                 stats.matchDamageReceived += dmg;stats.totalDamageReceived += dmg;
-                if(target.hp<=0)triggerDeath(target,state.enemyBoard); if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);
+                 if(target.hp<=0) { triggerDeath(target,state.enemyBoard); stats.matchLostAny = true; }
+                if(attacker.hp<=0) { triggerDeath(attacker,state.playerBoard); stats.matchLostAny = true; }
                 state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0); render();
             } break;
         }
@@ -579,7 +580,7 @@ function drawCard(w){
     }else{
         if(state.enemyDeck.length===0)return;
         const c=state.enemyDeck.pop();
-        if(c.cost<=state.maxMana&&state.enemyBoard.length<10){ state.enemyBoard.push({c,canAttack:false,justPlayed:true,uid:Math.random()}); log(`Враг призвал: ${c.name}`); }
+        if(c.cost<=state.maxMana&&state.enemyBoard.length<10){ state.enemyBoard.push({...c, canAttack:false, justPlayed:true, uid:Math.random()}); log(`Враг призвал: ${c.name}`); }
         else state.enemyDeck.unshift(c);
     }
 }
@@ -675,9 +676,13 @@ function render(){
             stats.matchDamageReceived += dmg2; stats.totalDamageReceived += dmg2;
             if(target.hp<=0) { stats.matchKills++; stats.totalKills++; }
             if(attacker.hp<=0) { stats.matchKills++; stats.totalKills++; }
+             if(target.hp<=0 || attacker.hp<=0) {
+                stats.matchKillsThisTurn++;
+                if (stats.matchKillsThisTurn > stats.maxKillsInOneTurn) stats.maxKillsInOneTurn = stats.matchKillsThisTurn;
+            }
             
-            if(target.hp<=0)triggerDeath(target,state.playerBoard);
-            if(attacker.hp<=0)triggerDeath(attacker,state.enemyBoard);
+            if(target.hp<=0) { triggerDeath(target,state.playerBoard); stats.matchLostAny = true; }
+            if(attacker.hp<=0) { triggerDeath(attacker,state.enemyBoard); stats.matchLostAny = true; }
             state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);
             
             attacker.canAttack=false; state.selectedAttacker=null;
@@ -700,6 +705,7 @@ function render(){
         attacker.canAttack=false; state.selectedAttacker=null;
         if(state.isPvP)sendAction({type:'attackHero',attackerUid:attacker.uid});
         if(state.enemyHp<=0)endGame(true);
+        checkAchievements();
         if(state.isTutorial&&state.tutorialStep===3){state.tutorialStep=4;showTutorialStep(4);}
         render();
     };
@@ -730,12 +736,13 @@ function endTurn(){
     if(state.isPvP){
         sendAction({type:'endTurn'}); state.playerTurn=false; clearInterval(turnTimer); log('Ожидание'); render(); return;
     }
+    checkAchievements();
     state.playerTurn=false; clearInterval(turnTimer); render(); enemyTurnTimeout=setTimeout(enemyTurn,600);
 }
 function enemyTurn(){
     if(state.gameOver)return;
     drawCard('enemy');
-    [...state.enemyBoard].forEach(c=>{
+     stats.matchKillsThisTurn = 0;[...state.enemyBoard].forEach(c=>{
         if(!c.canAttack||c.hp<=0)return;
         let alive=state.playerBoard.filter(t=>t.hp>0);
         if(alive.length>0){
@@ -745,7 +752,12 @@ function enemyTurn(){
             log(`${c.name} атакует ${t.name} на ${dmg} урона!`);
             showDamageAnimation('playerBoard',t.uid,dmg,true); showDamageAnimation('enemyBoard',c.uid,dmg2,true);
             stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg;
-            if(t.hp<=0)triggerDeath(t,state.enemyBoard); if(c.hp<=0)triggerDeath(c,state.playerBoard);
+             if(t.hp<=0) { triggerDeath(t,state.enemyBoard); stats.matchLostAny = true; }
+            if(c.hp<=0) { triggerDeath(c,state.playerBoard); stats.matchLostAny = true; }
+            if(t.hp<=0 || c.hp<=0) {
+                stats.matchKillsThisTurn++;
+                if (stats.matchKillsThisTurn > stats.maxKillsInOneTurn) stats.maxKillsInOneTurn = stats.matchKillsThisTurn;
+            }
         }else{
             const dmg=c.atk; damagePlayer(dmg); stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg; log(`${c.name} атакует героя на ${dmg} урона!`); showHeroDamageAnimation(true,dmg);
         }
@@ -753,6 +765,7 @@ function enemyTurn(){
     state.playerBoard=state.playerBoard.filter(t=>t.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);
     if(state.playerHp<=0)endGame(false);
     
+    checkAchievements();
     state.turn++; state.maxMana=Math.min(10,state.maxMana+1); state.mana=state.maxMana;
     state.playerTurn=true; state.heroPowerUsed=false;
     state.playerBoard.forEach(c=>c.canAttack=true); state.enemyBoard.forEach(c=>c.canAttack=true);
@@ -865,6 +878,7 @@ function selectHero(k){
 function setMenuMode(m){ menuMode=m; document.getElementById('btn-pve').classList.toggle('active',m==='pve'); document.getElementById('btn-pvp').classList.toggle('active',m==='pvp'); renderMenu(); }
 function startTimer(){
     clearInterval(turnTimer); timeLeft=20; document.getElementById('timerText').textContent=timeLeft;
+    stats.matchKillsThisTurn = 0;
     if(!state.playerTurn||state.gameOver)return;
     turnTimer=setInterval(()=>{ timeLeft--; document.getElementById('timerText').textContent=timeLeft; if(timeLeft<=0){ clearInterval(turnTimer); endTurn(); } },1000);
 }
