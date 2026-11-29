@@ -383,11 +383,73 @@ document.getElementById('soundToggle').addEventListener('click',function(e){
 // ========== ДАННЫЕ ==========
 const CARD_POOL=[{id:'worm',name:'Червь',cost:1,atk:1,hp:2,art:'🪱',desc:'',taunt:false,death:null},{id:'bat',name:'Мышь',cost:1,atk:2,hp:1,art:'🦇',desc:'',taunt:false,death:null},{id:'rat',name:'Крыса',cost:1,atk:1,hp:1,art:'🐀',desc:'Яд',taunt:false,poison:true,death:null},{id:'spirit',name:'Дух',cost:2,atk:3,hp:1,art:'👻',desc:'',taunt:false,death:null},{id:'golem',name:'Голем',cost:2,atk:2,hp:4,art:'🗿',desc:'Провокация',taunt:true,death:null},{id:'slime',name:'Слизь',cost:2,atk:1,hp:3,art:'🟢',desc:'Яд при смерти',taunt:false,death:'poison_all'},{id:'archer',name:'Лучник',cost:2,atk:2,hp:2,art:'🏹',desc:'',taunt:false,death:null},{id:'imp',name:'Бес',cost:2,atk:3,hp:2,art:'👺',desc:'',taunt:false,death:null},{id:'skeleton',name:'Скелет',cost:2,atk:2,hp:2,art:'💀',desc:'',taunt:false,death:null},{id:'knight',name:'Рыцарь',cost:3,atk:3,hp:4,art:'⚔️',desc:'',taunt:false,death:null},{id:'witch',name:'Ведьма',cost:3,atk:2,hp:4,art:'🧙‍♀️',desc:'',taunt:false,death:null},{id:'bomber',name:'Бомбардир',cost:3,atk:2,hp:3,art:'💣',desc:'3 урона при смерти',taunt:false,death:'damage_all_3'},{id:'serpent',name:'Змей',cost:3,atk:4,hp:3,art:'🐍',desc:'Яд',taunt:false,poison:true,death:null},{id:'priest',name:'Жрец',cost:3,atk:1,hp:5,art:'⛪',desc:'',taunt:false,death:null},{id:'ogre',name:'Огр',cost:3,atk:5,hp:2,art:'👹',desc:'',taunt:false,death:null},{id:'beast',name:'Зверь',cost:4,atk:5,hp:4,art:'🐗',desc:'',taunt:false,death:null},{id:'demon',name:'Демон',cost:4,atk:6,hp:2,art:'😈',desc:'',taunt:false,death:null},{id:'gargoyle',name:'Гаргулья',cost:4,atk:3,hp:5,art:'🗿',desc:'Провокация',taunt:true,death:null},{id:'elemental',name:'Элементаль',cost:4,atk:4,hp:4,art:'🔥',desc:'',taunt:false,death:null},{id:'ghoul',name:'Упырь',cost:4,atk:3,hp:3,art:'🧟',desc:'Яд',taunt:false,poison:true,death:null},{id:'titan',name:'Титан',cost:5,atk:6,hp:6,art:'💀',desc:'Провокация',taunt:true,death:null},{id:'litch',name:'Лич',cost:5,atk:4,hp:4,art:'🧟',desc:'3 урона при смерти',taunt:false,death:'damage_all_3'},{id:'hydra',name:'Гидра',cost:5,atk:5,hp:5,art:'🐉',desc:'',taunt:false,death:null},{id:'angel',name:'Ангел',cost:6,atk:5,hp:6,art:'👼',desc:'',taunt:false,death:null},{id:'dragon',name:'Дракон',cost:6,atk:8,hp:8,art:'🐉',desc:'',taunt:false,death:null},{id:'demon_lord',name:'Владыка',cost:7,atk:7,hp:7,art:'👿',desc:'',taunt:false,death:null},{id:'void',name:'Пустота',cost:7,atk:9,hp:9,art:'🌑',desc:'Провокация',taunt:true,death:null},{id:'deathwing',name:'Смертокрыл',cost:8,atk:10,hp:10,art:'🐲',desc:'Провокация',taunt:true,death:null},{id:'wisp',name:'Огонек',cost:0,atk:1,hp:1,art:'✨',desc:'',taunt:false,death:null},{id:'murloc',name:'Мурлок',cost:1,atk:1,hp:1,art:'🐟',desc:'',taunt:false,death:null},{id:'pirate',name:'Пират',cost:2,atk:3,hp:1,art:'🏴‍☠️',desc:'',taunt:false,death:null},{id:'ninja',name:'Ниндзя',cost:3,atk:4,hp:2,art:'🥷',desc:'',taunt:false,death:null},{id:'mech',name:'Мех',cost:4,atk:4,hp:5,art:'🤖',desc:'Провокация',taunt:true,death:null},{id:'alien',name:'Чужой',cost:5,atk:6,hp:3,art:'👽',desc:'Яд',taunt:false,poison:true,death:null},{id:'god',name:'Бог',cost:10,atk:12,hp:12,art:'🌟',desc:'Провокация',taunt:true,death:null}];
 const HEROES={shade:{name:'Шепот',icon:'🧙‍♀️',desc:'Наносит 2 урона.',power:'damage',val:2,cards:['worm','bat','rat','spirit','witch','bomber','titan','dragon','imp','demon']},knight:{name:'Рыцарь',icon:'🛡️',desc:'Дает 3 брони.',power:'armor',val:3,cards:['golem','knight','titan','beast','worm','bat','slime','serpent','archer','mech']},healer:{name:'Жрица',icon:'✨',desc:'Лечит на 3 HP.',power:'heal',val:3,cards:['slime','spirit','witch','golem','rat','bat','bomber','knight','angel','priest']},beast:{name:'Зверь',icon:'🐺',desc:'Дает +2 атаки.',power:'buff',val:2,cards:['beast','serpent','bat','rat','worm','spirit','dragon','slime','hydra','ogre']},necro:{name:'Некромант',icon:'💀',desc:'Призывает скелета.',power:'summon',val:1,cards:['spirit','worm','rat','slime','bomber','titan','dragon','witch','skeleton','ghoul','litch']}};
+// ========== ДОСТИЖЕНИЯ ==========
+const ACHIEVEMENTS = [
+  { id:'first_win', name:'Первая победа', desc:'Одержать первую победу', icon:'🏆' },
+  { id:'win_10', name:'Победитель', desc:'Одержать 10 побед', icon:'🏅' },
+  { id:'win_50', name:'Ветеран', desc:'Одержать 50 побед', icon:'🎖️' },
+  { id:'win_100', name:'Легенда', desc:'Одержать 100 побед', icon:'👑' },
+  { id:'win_streak_5', name:'Непобедимый (5)', desc:'Одержать 5 побед подряд', icon:'🔥' },
+  { id:'win_streak_10', name:'Непобедимый (10)', desc:'Одержать 10 побед подряд', icon:'💥' },
+  { id:'pvp_win_1', name:'Сетевая победа', desc:'Первая победа в PvP', icon:'🌐' },
+  { id:'pvp_win_10', name:'Сетевой игрок', desc:'10 побед в PvP', icon:'🌍' },
+  { id:'pve_win_1', name:'Победитель ботов', desc:'Первая победа над ботом', icon:'🤖' },
+  { id:'pve_win_10', name:'Охотник на ботов', desc:'10 побед над ботом', icon:'🎯' },
+  { id:'total_games_10', name:'Игрок', desc:'Сыграть 10 матчей', icon:'🎮' },
+  { id:'total_games_100', name:'Заядлый игрок', desc:'Сыграть 100 матчей', icon:'🕹️' },
+  { id:'total_games_500', name:'Безумец', desc:'Сыграть 500 матчей', icon:'⚡' },
+  { id:'damage_100', name:'Тяжелый удар', desc:'Нанести 100 урона за матч', icon:'💪' },
+  { id:'damage_500', name:'Разрушитель', desc:'Нанести 500 урона за матч', icon:'🗡️' },
+  { id:'damage_total_1000', name:'Тысяча порезов', desc:'Суммарно 1000 урона', icon:'📈' },
+  { id:'damage_total_10000', name:'Машина смерти', desc:'Суммарно 10000 урона', icon:'☠️' },
+  { id:'heal_50', name:'Целитель', desc:'Исцелить 50 здоровья за матч', icon:'💚' },
+  { id:'heal_total_500', name:'Великий лекарь', desc:'Суммарно 500 здоровья', icon:'❤️' },
+  { id:'armor_50', name:'Броненосец', desc:'Набрать 50 брони за матч', icon:'🛡️' },
+  { id:'armor_total_500', name:'Непробиваемый', desc:'Суммарно 500 брони', icon:'🧱' },
+  { id:'summon_10', name:'Призыватель', desc:'Призвать 10 существ за матч', icon:'👻' },
+  { id:'summon_total_100', name:'Массовый призыв', desc:'Суммарно 100 существ', icon:'👾' },
+  { id:'kill_10', name:'Убийца', desc:'Уничтожить 10 существ за матч', icon:'💀' },
+  { id:'kill_total_100', name:'Чистильщик', desc:'Суммарно 100 существ', icon:'🧹' },
+  { id:'hero_shade_10', name:'Тень', desc:'10 побед за Шепот', icon:'🌑' },
+  { id:'hero_knight_10', name:'Рыцарь', desc:'10 побед за Рыцаря', icon:'⚔️' },
+  { id:'hero_healer_10', name:'Жрица', desc:'10 побед за Жрицу', icon:'✨' },
+  { id:'hero_beast_10', name:'Зверь', desc:'10 побед за Зверя', icon:'🐺' },
+  { id:'hero_necro_10', name:'Некромант', desc:'10 побед за Некроманта', icon:'💀' },
+  { id:'all_heroes_win', name:'Мастер всех героев', desc:'Победа за каждого героя', icon:'🌟' },
+  { id:'win_with_1hp', name:'На волоске', desc:'Победить с 1 HP', icon:'😰' },
+  { id:'win_no_damage', name:'Идеальная игра', desc:'Победить без получения урона', icon:'✨' },
+  { id:'win_no_losses', name:'Без потерь', desc:'Победить не потеряв существ', icon:'🕊️' },
+  { id:'combo_3', name:'Комбо 3', desc:'3 убийства за один ход', icon:'🔥' },
+  { id:'hand_full', name:'Полная рука', desc:'Иметь 10 карт в руке', icon:'🃏' },
+  { id:'board_full', name:'Полный стол', desc:'Иметь 10 существ на столе', icon:'🏰' },
+  { id:'tutorial_done', name:'Ученик', desc:'Пройдите обучение', icon:'📖' },
+  { id:'deck_build', name:'Коллекционер', desc:'Создайте свою колоду', icon:'📚' },
+  { id:'chat_message', name:'Болтун', desc:'Отправьте сообщение в чат', icon:'💬' }
+];
+let unlockedAchievements = JSON.parse(localStorage.getItem('shadowAchievements')) || [];
 // ========== СОСТОЯНИЕ ==========
 let state={playerHp:30,enemyHp:30,mana:2,maxMana:2,playerArmor:0,playerBoard:[],enemyBoard:[],hand:[],deck:[],enemyDeck:[],turn:1,playerTurn:true,isTutorial:false,tutorialStep:0,mode:'pve',playerHero:null,enemyHero:null,heroPowerUsed:false,selectedAttacker:null,gameOver:false,isPvP:false,myId:null};
 let heroCustomDecks = {}; 
 try { heroCustomDecks = JSON.parse(localStorage.getItem('shadowHeroDecks')) || {}; } catch(e) { heroCustomDecks = {}; }
 let turnTimer=null, timeLeft=20, menuMode='pve', actionLock=false, enemyTurnTimeout=null, ws=null;
+// ========== СТАТИСТИКА ДЛЯ ДОСТИЖЕНИЙ ==========
+let stats = {
+  totalWins: 0, totalLosses: 0, gamesPlayed: 0, currentWinStreak: 0, bestWinStreak: 0,
+  pvpWins: 0, pveWins: 0,
+  totalDamageDealt: 0, totalDamageReceived: 0, totalHealed: 0, totalArmorGained: 0,
+  totalSummons: 0, totalKills: 0,
+  heroWins: { shade:0, knight:0, healer:0, beast:0, necro:0 },
+  // per-match counters
+  matchDamageDealt: 0, matchDamageReceived: 0, matchHealed: 0, matchArmorGained: 0,
+  matchSummons: 0, matchKills: 0, matchKillsThisTurn: 0, maxKillsInOneTurn: 0,
+  matchStartHp: 30, matchStartBoardCount: 0, matchLostAny: false
+};
+function loadStats() {
+  const saved = localStorage.getItem('shadowStats');
+  if (saved) { try { stats = JSON.parse(saved); } catch(e) {} }
+}
+function saveStats() { localStorage.setItem('shadowStats', JSON.stringify(stats)); }
+loadStats();
  let actionHistory = [];
 function addHistory(msg) {
     actionHistory.unshift(msg);
@@ -435,6 +497,10 @@ function startPvPGame(firstTurn,deck,opponentDeck){
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
     log('Игра началась! Ход '+(firstTurn?'твой':'противника'));
     if(state.playerTurn)startTimer();
+      // сброс матчевой статистики
+    stats.matchDamageDealt=0; stats.matchDamageReceived=0; stats.matchHealed=0; stats.matchArmorGained=0;
+    stats.matchSummons=0; stats.matchKills=0; stats.matchKillsThisTurn=0; stats.maxKillsInOneTurn=0;
+    stats.matchStartHp=state.playerHp; stats.matchLostAny=false;
 }
 function applyOpponentAction(action){
     if(state.gameOver)return;
@@ -674,7 +740,79 @@ function enemyTurn(){
     state.playerBoard.forEach(c=>c.canAttack=true); state.enemyBoard.forEach(c=>c.canAttack=true);
     drawCard('player'); log('Твой ход.'); render(); startTimer();
 }
+    // ========== ПРОВЕРКА ДОСТИЖЕНИЙ ==========
+function checkAchievements() {
+  // Победы
+  if (stats.totalWins >= 1) unlock('first_win');
+  if (stats.totalWins >= 10) unlock('win_10');
+  if (stats.totalWins >= 50) unlock('win_50');
+  if (stats.totalWins >= 100) unlock('win_100');
+  if (stats.bestWinStreak >= 5) unlock('win_streak_5');
+  if (stats.bestWinStreak >= 10) unlock('win_streak_10');
+  if (stats.pvpWins >= 1) unlock('pvp_win_1');
+  if (stats.pvpWins >= 10) unlock('pvp_win_10');
+  if (stats.pveWins >= 1) unlock('pve_win_1');
+  if (stats.pveWins >= 10) unlock('pve_win_10');
+  if (stats.gamesPlayed >= 10) unlock('total_games_10');
+  if (stats.gamesPlayed >= 100) unlock('total_games_100');
+  if (stats.gamesPlayed >= 500) unlock('total_games_500');
+  if (stats.matchDamageDealt >= 100) unlock('damage_100');
+  if (stats.matchDamageDealt >= 500) unlock('damage_500');
+  if (stats.totalDamageDealt >= 1000) unlock('damage_total_1000');
+  if (stats.totalDamageDealt >= 10000) unlock('damage_total_10000');
+  if (stats.matchHealed >= 50) unlock('heal_50');
+  if (stats.totalHealed >= 500) unlock('heal_total_500');
+  if (stats.matchArmorGained >= 50) unlock('armor_50');
+  if (stats.totalArmorGained >= 500) unlock('armor_total_500');
+  if (stats.matchSummons >= 10) unlock('summon_10');
+  if (stats.totalSummons >= 100) unlock('summon_total_100');
+  if (stats.matchKills >= 10) unlock('kill_10');
+  if (stats.totalKills >= 100) unlock('kill_total_100');
+  if (stats.heroWins.shade >= 10) unlock('hero_shade_10');
+  if (stats.heroWins.knight >= 10) unlock('hero_knight_10');
+  if (stats.heroWins.healer >= 10) unlock('hero_healer_10');
+  if (stats.heroWins.beast >= 10) unlock('hero_beast_10');
+  if (stats.heroWins.necro >= 10) unlock('hero_necro_10');
+  if (stats.heroWins.shade>0 && stats.heroWins.knight>0 && stats.heroWins.healer>0 && stats.heroWins.beast>0 && stats.heroWins.necro>0) unlock('all_heroes_win');
+}
+function unlock(id) {
+  if (unlockedAchievements.includes(id)) return;
+  unlockedAchievements.push(id);
+  localStorage.setItem('shadowAchievements', JSON.stringify(unlockedAchievements));
+  showAchievementPopup(id);
+}
+function showAchievementPopup(id) {
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach) return;
+  const popup = document.createElement('div');
+  popup.style.cssText = 'position:fixed;top:20%;left:50%;transform:translateX(-50%);background:#1a1226;border:2px solid #ffd76b;border-radius:12px;padding:20px;z-index:200;text-align:center;color:white;max-width:300px;animation:fadeIn 0.5s;';
+  popup.innerHTML = `<div style="font-size:40px;">${ach.icon}</div><h3 style="color:#b89aff;margin:10px 0;">${ach.name}</h3><p style="color:#8a7aa0;">${ach.desc}</p>`;
+  document.body.appendChild(popup);
+  setTimeout(() => { popup.remove(); }, 3000);
+}
+// Добавить CSS-анимацию для попапа (вставить в CSS)
+const styleSheet = document.createElement('style');
+styleSheet.textContent = '@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }';
+document.head.appendChild(styleSheet);
 function endGame(w){
+     // Обновляем статистику
+    if (w) {
+      stats.totalWins++;
+      stats.currentWinStreak++;
+      if (stats.currentWinStreak > stats.bestWinStreak) stats.bestWinStreak = stats.currentWinStreak;
+      if (state.isPvP) stats.pvpWins++; else stats.pveWins++;
+      if (state.playerHero) stats.heroWins[state.playerHero.name.toLowerCase()] = (stats.heroWins[state.playerHero.name.toLowerCase()] || 0) + 1;
+      // проверка win_with_1hp и win_no_damage
+      if (state.playerHp === 1) unlock('win_with_1hp');
+      if (state.matchDamageReceived === 0) unlock('win_no_damage');
+      if (!state.matchLostAny) unlock('win_no_losses');
+    } else {
+      stats.totalLosses++;
+      stats.currentWinStreak = 0;
+    }
+    stats.gamesPlayed++;
+    saveStats();
+    checkAchievements();
     if(state.gameOver)return;
     if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:w?state.myId:(state.myId===1?2:1)}));
     state.gameOver=true; state.playerTurn=false; state.selectedAttacker=null; actionLock=false;
@@ -727,7 +865,10 @@ function startGame(t,m,h){
     
     state.deck=makeDeck(h); shuffle(state.deck); state.enemyDeck=makeDeck(eid); shuffle(state.enemyDeck);
     for(let i=0;i<4;i++)drawCard('player');
-    
+    // сброс матчевой статистики
+    stats.matchDamageDealt=0; stats.matchDamageReceived=0; stats.matchHealed=0; stats.matchArmorGained=0;
+    stats.matchSummons=0; stats.matchKills=0; stats.matchKillsThisTurn=0; stats.maxKillsInOneTurn=0;
+    stats.matchStartHp=state.playerHp; stats.matchLostAny=false;
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
     log(`${HEROES[h].name} против ${HEROES[eid].name}.`); startTimer();
     if(t) showTutorialStep(1);
