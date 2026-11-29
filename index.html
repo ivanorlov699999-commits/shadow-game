@@ -273,7 +273,7 @@
   <div class="matchmaking">
     <h2>Поиск противника...</h2>
     <div class="spinner"></div>
-    <p>Ожидание второго игрока</p>
+    <p id="matchmakingStatus">Подключение к серверу...</p>
     <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a); margin-top:20px;" onclick="cancelMatchmaking()">Отменить поиск</button>
   </div>
 </div>
@@ -384,11 +384,24 @@ let turnTimer=null, timeLeft=20, menuMode='pve', actionLock=false, enemyTurnTime
 // ========== WEB SOCKET ==========
 function connectWebSocket(){
     if(ws&&ws.readyState===1)return;
+    document.getElementById('matchmakingStatus').textContent = 'Подключение к серверу...';
     ws=new WebSocket('wss://shadow-game-quy1.onrender.com');
-    ws.onopen=()=>{ log('Подключено к серверу'); ws.send(JSON.stringify({type:'find_match', heroId:state.playerHero})); };
+    ws.onopen=()=>{ 
+        document.getElementById('matchmakingStatus').textContent = 'Ожидание второго игрока...';
+        ws.send(JSON.stringify({type:'find_match', heroId:state.playerHero})); 
+    };
     ws.onmessage=(event)=>{ const data=JSON.parse(event.data); handleServerMessage(data); };
-    ws.onclose=()=>{ log('Соединение потеряно'); if(state.isPvP&&!state.gameOver)endGame(false); };
-    ws.onerror=(e)=>log('Ошибка WebSocket: '+e.message);
+    ws.onclose=()=>{ 
+        log('Соединение потеряно'); 
+        if(state.isPvP&&!state.gameOver) endGame(false); 
+        else if(!state.isPvP) {
+            document.getElementById('matchmakingStatus').textContent = 'Сервер недоступен. Попробуйте позже.';
+        }
+    };
+    ws.onerror=(e)=>{
+        document.getElementById('matchmakingStatus').textContent = 'Ошибка подключения к серверу.';
+        log('Ошибка WebSocket');
+    };
 }
 function handleServerMessage(data){
     switch(data.type){
@@ -691,7 +704,14 @@ function startTimer(){
 
 function startGame(t,m,h){
     playSound('click'); clearInterval(turnTimer); clearTimeout(enemyTurnTimeout); actionLock=false;
-    if(m==='pvp'&&!t){ state.playerHero=h; showScreen('matchmakingScreen'); connectWebSocket(); return; }
+    
+    // Если это Сетевая игра — показываем экран загрузки и подключаемся
+    if(m==='pvp'&&!t){ 
+        state.playerHero=h; 
+        showScreen('matchmakingScreen'); 
+        connectWebSocket(); 
+        return; 
+    }
     
     let ek=Object.keys(HEROES); let eid=ek[Math.floor(Math.random()*ek.length)];
     state={playerHp:30,enemyHp:30,mana:2,maxMana:2,playerArmor:0,playerBoard:[],enemyBoard:[],hand:[],deck:[],enemyDeck:[],turn:1,playerTurn:true,isTutorial:t,tutorialStep:0,mode:m,playerHero:HEROES[h],enemyHero:HEROES[eid],heroPowerUsed:false,selectedAttacker:null,gameOver:false,isPvP:false};
