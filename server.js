@@ -1,5 +1,5 @@
 const WebSocket = require('ws');
-const wss = new WebSocket.Server({ port: process.env.PORT || 8080 });
+ws = new WebSocket('wss://shadow-pvp-server.onrender.com');
 
 const HEROES = { /* скопируйте сюда объект HEROES из клиента */ };
 const CARD_POOL = [ /* скопируйте сюда CARD_POOL из клиента */ ];
