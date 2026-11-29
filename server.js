@@ -113,7 +113,13 @@ wss.on('connection', (ws) => {
           if (opponent && opponent.readyState === WebSocket.OPEN) {
             opponent.send(JSON.stringify({ type: 'game_over', winner: data.winner }));
           }
-            } else if (data.type === 'chat') {
+        }
+          delete matches[ws.matchId];
+          ws.matchId = null;
+          opponent.matchId = null;
+        }
+      }
+      } else if (data.type === 'chat') {
         // Пересылаем сообщение чата оппоненту
         if (ws.matchId && matches[ws.matchId]) {
           const [p1, p2] = matches[ws.matchId];
@@ -122,11 +128,6 @@ wss.on('connection', (ws) => {
             opponent.send(JSON.stringify({ type: 'chat', text: data.text }));
           }
         }
-          delete matches[ws.matchId];
-          ws.matchId = null;
-          opponent.matchId = null;
-        }
-      }
     } catch (e) {
       console.log('Ошибка парсинга:', e.message);
     }
