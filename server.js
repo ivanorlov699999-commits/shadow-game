@@ -118,7 +118,6 @@ wss.on('connection', (ws) => {
           ws.matchId = null;
           opponent.matchId = null;
         }
-      }
       } else if (data.type === 'chat') {
         // Пересылаем сообщение чата оппоненту
         if (ws.matchId && matches[ws.matchId]) {
