@@ -73,16 +73,7 @@ wss.on('connection', (ws) => {
   console.log('Новое подключение');
   ws.matchId = null;
 
-  ws.on('message', (msg) => {
-    else if (data.type === 'chat') {
-    if (ws.matchId && matches[ws.matchId]) {
-        const [p1, p2] = matches[ws.matchId];
-        const opponent = (p1 === ws) ? p2 : p1;
-        if (opponent && opponent.readyState === WebSocket.OPEN) {
-            opponent.send(JSON.stringify({ type: 'chat', text: data.text }));
-        }
-    }
-}
+  ws.on('message', (msg) => { 
     console.log('Получено сообщение:', msg.toString());
     try {
       const data = JSON.parse(msg);
