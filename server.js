@@ -1,7 +1,6 @@
 const WebSocket = require('ws');
 const wss = new WebSocket.Server({ port: process.env.PORT || 8080 });
 
-// Скопируйте сюда CARD_POOL и HEROES из клиента (или упрощённый вариант)
 const CARD_POOL = [
   { id:'worm', name:'Червь', cost:1, atk:1, hp:2, art:'🪱', desc:'', taunt:false, death:null },
   { id:'bat', name:'Мышь', cost:1, atk:2, hp:1, art:'🦇', desc:'', taunt:false, death:null },
@@ -49,7 +48,7 @@ const HEROES = {
 };
 
 function shuffle(a) {
-  for(let i = a.length - 1; i > 0; i--) {
+  for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
@@ -57,22 +56,22 @@ function shuffle(a) {
 }
 
 function makeDeck(heroId) {
-  const cards = HEROES[heroId].cards;
+  const ids = HEROES[heroId].cards;
   let deck = [];
   for (let i = 0; i < 40; i++) {
-    const cardId = cards[i % cards.length];
+    const cardId = ids[i % ids.length];
     const card = CARD_POOL.find(c => c.id === cardId);
-    if (card) {
-      deck.push({ ...card, uid: Math.random() });
-    }
+    if (card) deck.push({ ...card, uid: Math.random() });
   }
   return deck;
 }
 
 let queue = [];
+let matches = {};
 
 wss.on('connection', (ws) => {
   console.log('Новое подключение');
+  ws.matchId = null;
 
   ws.on('message', (msg) => {
     console.log('Получено сообщение:', msg.toString());
@@ -83,29 +82,16 @@ wss.on('connection', (ws) => {
         if (queue.length > 0) {
           const opponent = queue.shift();
           const firstTurn = Math.random() < 0.5;
+          const matchId = Math.random().toString(36).substr(2, 9);
+          ws.matchId = matchId;
+          opponent.matchId = matchId;
+          matches[matchId] = [ws, opponent];
 
-          // Генерируем колоды
           const deck1 = shuffle(makeDeck(data.heroId));
           const deck2 = shuffle(makeDeck(opponent.heroId));
 
-          ws.send(JSON.stringify({
-            type: 'match_found',
-            playerId: 1,
-            heroId: data.heroId,
-            opponentHeroId: opponent.heroId,
-            firstTurn: firstTurn,
-            deck: deck1,
-            opponentDeck: deck2
-          }));
-          opponent.send(JSON.stringify({
-            type: 'match_found',
-            playerId: 2,
-            heroId: opponent.heroId,
-            opponentHeroId: data.heroId,
-            firstTurn: !firstTurn,
-            deck: deck2,
-            opponentDeck: deck1
-          }));
+          ws.send(JSON.stringify({ type: 'match_found', playerId: 1, heroId: data.heroId, opponentHeroId: opponent.heroId, firstTurn, deck: deck1, opponentDeck: deck2 }));
+          opponent.send(JSON.stringify({ type: 'match_found', playerId: 2, heroId: opponent.heroId, opponentHeroId: data.heroId, firstTurn: !firstTurn, deck: deck2, opponentDeck: deck1 }));
           console.log('Матч создан');
         } else {
           queue.push(ws);
@@ -113,10 +99,23 @@ wss.on('connection', (ws) => {
           console.log('Игрок добавлен в очередь');
         }
       } else if (data.type === 'player_action') {
-        // Пересылаем оппоненту
-        const opponent = queue.find(w => w !== ws && w.readyState === WebSocket.OPEN);
-        if (opponent) {
-          opponent.send(JSON.stringify({ type: 'action', action: data.action }));
+        if (ws.matchId && matches[ws.matchId]) {
+          const [p1, p2] = matches[ws.matchId];
+          const opponent = (p1 === ws) ? p2 : p1;
+          if (opponent && opponent.readyState === WebSocket.OPEN) {
+            opponent.send(JSON.stringify({ type: 'action', action: data.action }));
+          }
+        }
+      } else if (data.type === 'game_over') {
+        if (ws.matchId && matches[ws.matchId]) {
+          const [p1, p2] = matches[ws.matchId];
+          const opponent = (p1 === ws) ? p2 : p1;
+          if (opponent && opponent.readyState === WebSocket.OPEN) {
+            opponent.send(JSON.stringify({ type: 'game_over', winner: data.winner }));
+          }
+          delete matches[ws.matchId];
+          ws.matchId = null;
+          opponent.matchId = null;
         }
       }
     } catch (e) {
@@ -126,6 +125,14 @@ wss.on('connection', (ws) => {
 
   ws.on('close', () => {
     console.log('Подключение закрыто');
+    if (ws.matchId && matches[ws.matchId]) {
+      const [p1, p2] = matches[ws.matchId];
+      const opponent = (p1 === ws) ? p2 : p1;
+      if (opponent && opponent.readyState === WebSocket.OPEN) {
+        opponent.send(JSON.stringify({ type: 'game_over', winner: 2 }));
+      }
+      delete matches[ws.matchId];
+    }
     const idx = queue.indexOf(ws);
     if (idx !== -1) queue.splice(idx, 1);
   });
