@@ -428,7 +428,7 @@ const ACHIEVEMENTS = [
   { id:'win_with_1hp', name:'На волоске', desc:'Победить с 1 HP', icon:'😰' },
   { id:'win_no_damage', name:'Идеальная игра', desc:'Победить без получения урона', icon:'✨' },
   { id:'win_no_losses', name:'Без потерь', desc:'Победить не потеряв существ', icon:'🕊️' },
-  { id:'combo_3', name:'Комбо 3', desc:'3 убийства за один ход', icon:'🔥',
+  { id:'combo_3', name:'Комбо 3', desc:'3 убийства за один ход', icon:'🔥' },
   { id:'hand_full', name:'Полная рука', desc:'Иметь 10 карт в руке', icon:'🃏' },
   { id:'board_full', name:'Полный стол', desc:'Иметь 10 существ на столе', icon:'🏰' },
   { id:'tutorial_done', name:'Ученик', desc:'Пройдите обучение', icon:'📖' },
@@ -525,7 +525,8 @@ function applyOpponentAction(action){
                 const dmg=attacker.poison?999:attacker.atk; const dmg2=target.poison?999:target.atk;
                 target.hp-=dmg; attacker.hp-=dmg2;
                 log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);
-                showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg;
+                showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);stats.matchDamageReceived += dmg;
+                stats.totalDamageReceived += dmg;
                 if(target.hp<=0)triggerDeath(target,state.enemyBoard); if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);
                 state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0); render();
             } break;
@@ -890,8 +891,9 @@ function startGame(t,m,h){
     if(t) showTutorialStep(1);
 }
 function backToMenu(){
-    if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:state.myId===1?2:1}));
-    state.gameOver=true; clearInterval(turnTimer); clearTimeout(enemyTurnTimeout);
+    if(state.isPvP&&ws&&ws.readyState===1)...
+    state.gameOver=true; ...
+    saveStats();   // ← добавить
     if(ws){ws.close();ws=null;} showScreen('mainMenu');
 }
 function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu'); }
