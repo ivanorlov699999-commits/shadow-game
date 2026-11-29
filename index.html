@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
-  /* ---------- ПОЛНАЯ АТМОСФЕРА ---------- */
+  /* ========== ПОЛНЫЕ СТИЛИ (атмосфера + адаптация) ========== */
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: 'Segoe UI', system-ui, sans-serif;
@@ -167,8 +167,6 @@
   .card.enemy.targetable { border-color: #ffaa00; box-shadow: 0 0 20px #ffaa00; cursor: crosshair;}
   .card.taunt { border-color: #ff3333; box-shadow: 0 0 15px rgba(255,50,50,0.6); }
   .card.taunt::after { content: '🛡️'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 40px; opacity: 0.2; pointer-events: none; filter: drop-shadow(0 0 5px red); }
-  .card.tutorial-highlight { animation: pulseTut 1.5s infinite; border-color: #ffd76b; box-shadow: 0 0 20px #ffd76b; z-index: 10; }
-  @keyframes pulseTut { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
   .card.damage-hit { animation: damageFlash 0.3s ease-out; }
   @keyframes damageFlash {
     0% { background: #ff0000; transform: scale(1); }
@@ -229,12 +227,10 @@
   .shop .item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid #2a1f3d; font-size:14px; }
   .note { font-size:11px; color:#6a5a80; margin-top:15px; line-height: 1.4; }
   .gold { color:#ffd76b; font-weight:bold; text-shadow: 0 0 5px #ffd76b;}
-
   .deck-list { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; }
   .deck-card-selector { display: flex; flex-direction: column; align-items: center; gap: 5px; background: rgba(0,0,0,0.4); padding: 5px; border-radius: 6px; }
   .deck-card-selector .btn { padding: 2px 8px; font-size: 12px; }
   .deck-info { font-size: 14px; margin-bottom: 15px; color: #ffd76b; }
-
   .matchmaking { text-align: center; padding: 30px; }
   .matchmaking h2 { margin-bottom: 20px; }
   .matchmaking .spinner { width: 50px; height: 50px; border: 5px solid #3a2a5a; border-top-color: #b89aff; border-radius: 50%; animation: spin 1s linear infinite; margin: 20px auto; }
@@ -247,12 +243,9 @@
     <h2 style="color:#b89aff; margin-bottom:20px; font-family:Impact;">ТЕНИ ЗАБЫТЫХ</h2>
     <p style="margin-bottom:30px;">Нажмите, чтобы включить звук</p>
 </div>
-
 <button id="soundToggle" title="Звук">🔇</button>
-
 <div class="menu-bg" id="bgMenu"></div>
 <div class="menu-fog" id="fogMenu"></div>
-
 <div class="statue-container left" id="statueLeft">
   <div class="statue-torch left"></div>
   <div class="statue-torch right"></div>
@@ -269,21 +262,16 @@
     <div class="statue-shield"></div>
   </div>
 </div>
-
 <div class="game-bg" id="bgGame" style="opacity:0;">
   <div class="arena-3d" id="arenaFloor">
-    <div class="flame" style="top: 5%; left: 50%; transform: translateX(-50%);"></div>
-    <div class="flame" style="bottom: 5%; left: 50%; transform: translateX(-50%);"></div>
-    <div class="flame" style="top: 50%; left: 5%; transform: translateY(-50%);"></div>
-    <div class="flame" style="top: 50%; right: 5%; transform: translateY(-50%);"></div>
-    <div class="flame" style="top: 15%; left: 15%;"></div>
-    <div class="flame" style="top: 15%; right: 15%;"></div>
-    <div class="flame" style="bottom: 15%; left: 15%;"></div>
-    <div class="flame" style="bottom: 15%; right: 15%;"></div>
+    <div class="flame" style="top:5%;left:50%;transform:translateX(-50%);"></div>
+    <div class="flame" style="bottom:5%;left:50%;transform:translateX(-50%);"></div>
+    <div class="flame" style="top:50%;left:5%;transform:translateY(-50%);"></div>
+    <div class="flame" style="top:50%;right:5%;transform:translateY(-50%);"></div>
+    <div class="flame" style="top:15%;left:15%;"></div><div class="flame" style="top:15%;right:15%;"></div>
+    <div class="flame" style="bottom:15%;left:15%;"></div><div class="flame" style="bottom:15%;right:15%;"></div>
   </div>
 </div>
-
-<!-- ГЛАВНОЕ МЕНЮ -->
 <div class="main-container" id="mainMenu">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
   <div class="hs-menu">
@@ -293,14 +281,12 @@
     </div>
     <div class="hero-showcase" id="heroShowcase"></div>
     <div class="menu-footer-btns">
-      <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);" onclick="startGame(true, 'pve', 'shade')">Обучение</button>
+      <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);" onclick="startGame(true,'pve','shade')">Обучение</button>
       <button class="btn" style="background:linear-gradient(160deg,#9a7a2a,#6a4a0a);" onclick="showScreen('shopScreen')">Магазин</button>
       <button class="btn" style="background:linear-gradient(160deg,#4a5a6a,#2a3a4a);" id="fullscreenBtn">На весь экран</button>
     </div>
   </div>
 </div>
-
-<!-- Магазин -->
 <div class="main-container hidden" id="shopScreen">
   <div class="shop">
     <h2>Лавка Теней</h2>
@@ -311,8 +297,6 @@
     <div style="margin-top:20px;"><button class="btn" onclick="showScreen('mainMenu')">Назад</button></div>
   </div>
 </div>
-
-<!-- Экран поиска матча -->
 <div class="main-container hidden" id="matchmakingScreen">
   <div class="matchmaking">
     <h2>Поиск противника...</h2>
@@ -321,1068 +305,100 @@
     <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);" onclick="cancelMatchmaking()">Отменить поиск</button>
   </div>
 </div>
-
-<!-- Экран битвы -->
 <div class="main-container hidden" id="game">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
-
   <div class="hud" id="hud">
     <div class="timer-container"><div class="timer-bar" id="timerBar"></div></div>
-    <div style="display:flex; align-items:center;">
-      <div>Враг: <span class="hp" id="enemyHp">30</span> HP</div>
-    </div>
+    <div style="display:flex;align-items:center;"><div>Враг: <span class="hp" id="enemyHp">30</span> HP</div></div>
     <div>Ход: <span id="turnNum">1</span> | <span class="timer-text" id="timerText">20</span>с</div>
-    <div style="display:flex; align-items:center;">
-      <div>Ты: <span class="hp" id="playerHp">30</span> HP <span class="armor" id="playerArmor"></span> | <span class="mana" id="mana">2/2</span></div>
-    </div>
+    <div style="display:flex;align-items:center;"><div>Ты: <span class="hp" id="playerHp">30</span> HP <span class="armor" id="playerArmor"></span> | <span class="mana" id="mana">2/2</span></div></div>
   </div>
-
-  <div class="portrait-area" id="enemyPortraitArea">
-    <div class="hero-portrait enemy" id="enemyPortrait">👹</div>
-  </div>
-
+  <div class="portrait-area" id="enemyPortraitArea"><div class="hero-portrait enemy" id="enemyPortrait">👹</div></div>
   <div class="board">
     <div class="row enemy-row" id="enemyBoard"></div>
     <div class="row player-row" id="playerBoard"></div>
   </div>
-
-  <div class="portrait-area" id="playerPortraitArea">
-    <div class="hero-portrait" id="playerPortrait">🧙‍♀️</div>
-  </div>
-
-  <div class="row" id="hand" style="min-height: auto; padding: 5px;"></div>
-
+  <div class="portrait-area" id="playerPortraitArea"><div class="hero-portrait" id="playerPortrait">🧙‍♀️</div></div>
+  <div class="row" id="hand" style="min-height:auto;padding:5px;"></div>
   <div class="controls">
     <button class="btn" id="heroPowerBtn" onclick="useHeroPower()">Способность</button>
     <button class="btn" id="endTurn">Завершить ход</button>
     <button class="btn" onclick="backToMenu()" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);">Сдаться</button>
   </div>
-  
   <div class="log" id="log"></div>
-  
   <div class="end hidden" id="endScreen">
     <h2 id="endText"></h2>
-    <button class="btn" onclick="backToMenu()" style="margin-top: 15px;">В главное меню</button>
+    <button class="btn" onclick="backToMenu()" style="margin-top:15px;">В главное меню</button>
   </div>
 </div>
-
-<!-- Конструктор колод -->
 <div class="main-container hidden" id="deckBuilderScreen">
   <div class="deck-builder">
     <h2>Колода <span id="currentHeroName"></span></h2>
-    <p class="deck-info">Карт в колоде: <span id="deckCount">0</span> / 40</p>
+    <p class="deck-info">Карт в колоде: <span id="deckCount">0</span>/40</p>
     <div class="deck-list" id="deckList"></div>
-    <div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:15px;">
       <button class="btn" onclick="saveDeck()">Сохранить</button>
       <button class="btn" onclick="showScreen('mainMenu')" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);">Назад</button>
     </div>
   </div>
 </div>
-
-<!-- Оверлей обучения -->
-<div id="tutorialOverlay" class="hidden" style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:100; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(3px); padding:15px;">
-  <div class="tutorial-box" style="background:#1a1226; border:2px solid #6a4aff; border-radius:12px; padding:20px; max-width:500px; text-align:center; box-shadow:0 0 30px rgba(106,74,255,0.4);">
-  </div>
+<div id="tutorialOverlay" class="hidden" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px);padding:15px;">
+  <div class="tutorial-box" style="background:#1a1226;border:2px solid #6a4aff;border-radius:12px;padding:20px;max-width:500px;text-align:center;box-shadow:0 0 30px rgba(106,74,255,0.4);"></div>
 </div>
-
 <script>
-// ========== ЗВУК (восстановленный) ==========
-let audioCtx = null, isSoundOn = false, musicInterval = null, masterGainNode = null;
-let currentBgmType = null;
-
-function initAudio() {
-    if (audioCtx) return;
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    masterGainNode = audioCtx.createGain();
-    masterGainNode.gain.value = 0.15; 
-    masterGainNode.connect(audioCtx.destination);
-
-    document.getElementById('audioPrompt').addEventListener('click', () => {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        document.getElementById('audioPrompt').style.display = 'none';
-        isSoundOn = true;
-        document.getElementById('soundToggle').textContent = '🔊';
-        document.getElementById('soundToggle').style.background = 'rgba(90,58,255,0.8)';
-        playBGM('menu');
-    }, { once: true });
-}
-
-function playNote16Bit(freq, duration, volume=0.08, isBass=false) {
-    if (!audioCtx || !isSoundOn) return;
-    const t = audioCtx.currentTime;
-    const carrier = audioCtx.createOscillator();
-    const carrierGain = audioCtx.createGain();
-    const modulator = audioCtx.createOscillator();
-    const modGain = audioCtx.createGain();
-    
-    carrier.type = isBass ? 'triangle' : 'sine';
-    carrier.frequency.value = freq;
-    
-    modulator.type = 'square';
-    modulator.frequency.value = freq * (isBass ? 2 : 3);
-    modGain.gain.value = freq * (isBass ? 1 : 2);
-    
-    modulator.connect(modGain); modGain.connect(carrier.frequency);
-    
-    carrierGain.gain.setValueAtTime(0, t);
-    carrierGain.gain.linearRampToValueAtTime(volume, t + 0.02);
-    carrierGain.gain.exponentialRampToValueAtTime(0.001, t + duration);
-    
-    const lfo = audioCtx.createOscillator();
-    const lfoGain = audioCtx.createGain();
-    lfo.frequency.value = 5;
-    lfoGain.gain.value = freq * 0.005;
-    lfo.connect(lfoGain); lfoGain.connect(carrier.frequency);
-    
-    carrier.connect(carrierGain);
-    carrierGain.connect(masterGainNode);
-    
-    carrier.start(t); modulator.start(t); lfo.start(t);
-    carrier.stop(t + duration + 0.1); modulator.stop(t + duration + 0.1); lfo.stop(t + duration + 0.1);
-}
-
-const MELODIES = {
-    menu: {
-        tempo: 350,
-        notes: [
-            {f: 261.63, d: 0.3}, {f: 329.63, d: 0.3}, {f: 392.00, d: 0.3}, {f: 523.25, d: 0.5},
-            {f: 392.00, d: 0.3}, {f: 329.63, d: 0.3}, {f: 261.63, d: 0.5},
-            {f: 220.00, d: 0.3}, {f: 261.63, d: 0.3}, {f: 329.63, d: 0.3}, {f: 440.00, d: 0.5},
-            {f: 329.63, d: 0.3}, {f: 261.63, d: 0.3}, {f: 220.00, d: 0.5}
-        ],
-        bass: [ {f: 130.81, d: 0.8}, {f: 130.81, d: 0.8}, {f: 110.00, d: 0.8}, {f: 110.00, d: 0.8} ]
-    },
-    battle: {
-        tempo: 220,
-        notes: [
-            {f: 293.66, d: 0.2}, {f: 349.23, d: 0.2}, {f: 440.00, d: 0.2}, {f: 587.33, d: 0.3},
-            {f: 440.00, d: 0.2}, {f: 349.23, d: 0.2}, {f: 293.66, d: 0.3},
-            {f: 261.63, d: 0.2}, {f: 311.13, d: 0.2}, {f: 392.00, d: 0.2}, {f: 523.25, d: 0.3},
-            {f: 392.00, d: 0.2}, {f: 311.13, d: 0.2}, {f: 261.63, d: 0.3}
-        ],
-        bass: [ {f: 146.83, d: 0.4}, {f: 146.83, d: 0.4}, {f: 130.81, d: 0.4}, {f: 130.81, d: 0.4} ]
-    }
-};
-
-let melodyIndex = 0, bassIndex = 0;
-
-function playBGM(type) {
-    if (!audioCtx || !isSoundOn || currentBgmType === type) return;
-    clearInterval(musicInterval);
-    currentBgmType = type;
-    melodyIndex = 0; bassIndex = 0;
-    const data = MELODIES[type];
-    
-    playNote16Bit(data.notes[melodyIndex].f, data.notes[melodyIndex].d, 0.06, false);
-    playNote16Bit(data.bass[bassIndex].f, data.bass[bassIndex].d, 0.1, true);
-    
-    musicInterval = setInterval(() => {
-        if (!isSoundOn) return;
-        melodyIndex = (melodyIndex + 1) % data.notes.length;
-        playNote16Bit(data.notes[melodyIndex].f, data.notes[melodyIndex].d, 0.06, false);
-        if (melodyIndex % 2 === 0) {
-            bassIndex = (bassIndex + 1) % data.bass.length;
-            playNote16Bit(data.bass[bassIndex].f, data.bass[bassIndex].d, 0.1, true);
-        }
-    }, data.tempo);
-}
-
-function stopBGM() { clearInterval(musicInterval); currentBgmType = null; }
-
-function playSound(type) {
-    if (!audioCtx || !isSoundOn) return;
-    if (type === 'click') playNote16Bit(400, 0.1, 0.1);
-    else if (type === 'draw') playNote16Bit(800, 0.1, 0.08);
-    else if (type === 'play') playNote16Bit(150, 0.2, 0.15);
-    else if (type === 'hit') playNote16Bit(80, 0.2, 0.2);
-}
-
-document.getElementById('soundToggle').addEventListener('click', function(e) {
-    e.stopPropagation(); if (!audioCtx) initAudio();
-    isSoundOn = !isSoundOn; this.textContent = isSoundOn ? '🔊' : '🔇';
-    if (isSoundOn) { 
-        if (audioCtx.state === 'suspended') audioCtx.resume(); 
-        playBGM(document.getElementById('game').classList.contains('hidden') ? 'menu' : 'battle');
-    } else { stopBGM(); }
-});
-
+// ========== ЗВУК ==========
+let audioCtx=null, isSoundOn=false, musicInterval=null, masterGainNode=null, currentBgmType=null;
+function initAudio(){if(audioCtx)return;audioCtx=new(window.AudioContext||window.WebkitAudioContext)();masterGainNode=audioCtx.createGain();masterGainNode.gain.value=0.15;masterGainNode.connect(audioCtx.destination);document.getElementById('audioPrompt').addEventListener('click',()=>{if(audioCtx.state==='suspended')audioCtx.resume();document.getElementById('audioPrompt').style.display='none';isSoundOn=true;document.getElementById('soundToggle').textContent='🔊';document.getElementById('soundToggle').style.background='rgba(90,58,255,0.8)';playBGM('menu');},{once:true});}
+function playNote16Bit(f,d,v=0.08,b=false){if(!audioCtx||!isSoundOn)return;const t=audioCtx.currentTime;const c=audioCtx.createOscillator();const cg=audioCtx.createGain();const m=audioCtx.createOscillator();const mg=audioCtx.createGain();c.type=b?'triangle':'sine';c.frequency.value=f;m.type='square';m.frequency.value=f*(b?2:3);mg.gain.value=f*(b?1:2);m.connect(mg);mg.connect(c.frequency);cg.gain.setValueAtTime(0,t);cg.gain.linearRampToValueAtTime(v,t+0.02);cg.gain.exponentialRampToValueAtTime(0.001,t+d);const l=audioCtx.createOscillator();const lg=audioCtx.createGain();l.frequency.value=5;lg.gain.value=f*0.005;l.connect(lg);lg.connect(c.frequency);c.connect(cg);cg.connect(masterGainNode);c.start(t);m.start(t);l.start(t);c.stop(t+d+0.1);m.stop(t+d+0.1);l.stop(t+d+0.1);}
+const MELODIES={menu:{tempo:350,notes:[{f:261.63,d:.3},{f:329.63,d:.3},{f:392,d:.3},{f:523.25,d:.5},{f:392,d:.3},{f:329.63,d:.3},{f:261.63,d:.5},{f:220,d:.3},{f:261.63,d:.3},{f:329.63,d:.3},{f:440,d:.5},{f:329.63,d:.3},{f:261.63,d:.3},{f:220,d:.5}],bass:[{f:130.81,d:.8},{f:130.81,d:.8},{f:110,d:.8},{f:110,d:.8}]},battle:{tempo:220,notes:[{f:293.66,d:.2},{f:349.23,d:.2},{f:440,d:.2},{f:587.33,d:.3},{f:440,d:.2},{f:349.23,d:.2},{f:293.66,d:.3},{f:261.63,d:.2},{f:311.13,d:.2},{f:392,d:.2},{f:523.25,d:.3},{f:392,d:.2},{f:311.13,d:.2},{f:261.63,d:.3}],bass:[{f:146.83,d:.4},{f:146.83,d:.4},{f:130.81,d:.4},{f:130.81,d:.4}]}};let melodyIndex=0,bassIndex=0;
+function playBGM(t){if(!audioCtx||!isSoundOn||currentBgmType===t)return;clearInterval(musicInterval);currentBgmType=t;melodyIndex=0;bassIndex=0;const d=MELODIES[t];playNote16Bit(d.notes[melodyIndex].f,d.notes[melodyIndex].d,.06,false);playNote16Bit(d.bass[bassIndex].f,d.bass[bassIndex].d,.1,true);musicInterval=setInterval(()=>{if(!isSoundOn)return;melodyIndex=(melodyIndex+1)%d.notes.length;playNote16Bit(d.notes[melodyIndex].f,d.notes[melodyIndex].d,.06,false);if(melodyIndex%2===0){bassIndex=(bassIndex+1)%d.bass.length;playNote16Bit(d.bass[bassIndex].f,d.bass[bassIndex].d,.1,true);}},d.tempo);}
+function stopBGM(){clearInterval(musicInterval);currentBgmType=null;}
+function playSound(t){if(!audioCtx||!isSoundOn)return;if(t==='click')playNote16Bit(400,.1,.1);else if(t==='draw')playNote16Bit(800,.1,.08);else if(t==='play')playNote16Bit(150,.2,.15);else if(t==='hit')playNote16Bit(80,.2,.2);}
+document.getElementById('soundToggle').addEventListener('click',function(e){e.stopPropagation();if(!audioCtx)initAudio();isSoundOn=!isSoundOn;this.textContent=isSoundOn?'🔊':'🔇';if(isSoundOn){if(audioCtx.state==='suspended')audioCtx.resume();playBGM(document.getElementById('game').classList.contains('hidden')?'menu':'battle');}else stopBGM();});
 // ========== КАРТЫ И ГЕРОИ ==========
-const CARD_POOL = [
-  { id:'worm', name:'Червь', cost:1, atk:1, hp:2, art:'🪱', desc:'', taunt:false, death:null },
-  { id:'bat', name:'Мышь', cost:1, atk:2, hp:1, art:'🦇', desc:'', taunt:false, death:null },
-  { id:'rat', name:'Крыса', cost:1, atk:1, hp:1, art:'🐀', desc:'Яд', taunt:false, poison:true, death:null },
-  { id:'spirit', name:'Дух', cost:2, atk:3, hp:1, art:'👻', desc:'', taunt:false, death:null },
-  { id:'golem', name:'Голем', cost:2, atk:2, hp:4, art:'🗿', desc:'Провокация', taunt:true, death:null },
-  { id:'slime', name:'Слизь', cost:2, atk:1, hp:3, art:'🟢', desc:'Яд при смерти', taunt:false, death:'poison_all' },
-  { id:'archer', name:'Лучник', cost:2, atk:2, hp:2, art:'🏹', desc:'', taunt:false, death:null },
-  { id:'imp', name:'Бес', cost:2, atk:3, hp:2, art:'👺', desc:'', taunt:false, death:null },
-  { id:'skeleton', name:'Скелет', cost:2, atk:2, hp:2, art:'💀', desc:'', taunt:false, death:null },
-  { id:'knight', name:'Рыцарь', cost:3, atk:3, hp:4, art:'⚔️', desc:'', taunt:false, death:null },
-  { id:'witch', name:'Ведьма', cost:3, atk:2, hp:4, art:'🧙‍♀️', desc:'', taunt:false, death:null },
-  { id:'bomber', name:'Бомбардир', cost:3, atk:2, hp:3, art:'💣', desc:'3 урона при смерти', taunt:false, death:'damage_all_3' },
-  { id:'serpent', name:'Змей', cost:3, atk:4, hp:3, art:'🐍', desc:'Яд', taunt:false, poison:true, death:null },
-  { id:'priest', name:'Жрец', cost:3, atk:1, hp:5, art:'⛪', desc:'', taunt:false, death:null },
-  { id:'ogre', name:'Огр', cost:3, atk:5, hp:2, art:'👹', desc:'', taunt:false, death:null },
-  { id:'beast', name:'Зверь', cost:4, atk:5, hp:4, art:'🐗', desc:'', taunt:false, death:null },
-  { id:'demon', name:'Демон', cost:4, atk:6, hp:2, art:'😈', desc:'', taunt:false, death:null },
-  { id:'gargoyle', name:'Гаргулья', cost:4, atk:3, hp:5, art:'🗿', desc:'Провокация', taunt:true, death:null },
-  { id:'elemental', name:'Элементаль', cost:4, atk:4, hp:4, art:'🔥', desc:'', taunt:false, death:null },
-  { id:'ghoul', name:'Упырь', cost:4, atk:3, hp:3, art:'🧟', desc:'Яд', taunt:false, poison:true, death:null },
-  { id:'titan', name:'Титан', cost:5, atk:6, hp:6, art:'💀', desc:'Провокация', taunt:true, death:null },
-  { id:'litch', name:'Лич', cost:5, atk:4, hp:4, art:'🧟', desc:'3 урона при смерти', taunt:false, death:'damage_all_3' },
-  { id:'hydra', name:'Гидра', cost:5, atk:5, hp:5, art:'🐉', desc:'', taunt:false, death:null },
-  { id:'angel', name:'Ангел', cost:6, atk:5, hp:6, art:'👼', desc:'', taunt:false, death:null },
-  { id:'dragon', name:'Дракон', cost:6, atk:8, hp:8, art:'🐉', desc:'', taunt:false, death:null },
-  { id:'demon_lord', name:'Владыка Демонов', cost:7, atk:7, hp:7, art:'👿', desc:'', taunt:false, death:null },
-  { id:'void', name:'Пустота', cost:7, atk:9, hp:9, art:'🌑', desc:'Провокация', taunt:true, death:null },
-  { id:'deathwing', name:'Смертокрыл', cost:8, atk:10, hp:10, art:'🐲', desc:'Провокация', taunt:true, death:null },
-  { id:'wisp', name:'Огонек', cost:0, atk:1, hp:1, art:'✨', desc:'', taunt:false, death:null },
-  { id:'murloc', name:'Мурлок', cost:1, atk:1, hp:1, art:'🐟', desc:'', taunt:false, death:null },
-  { id:'pirate', name:'Пират', cost:2, atk:3, hp:1, art:'🏴‍☠️', desc:'', taunt:false, death:null },
-  { id:'ninja', name:'Ниндзя', cost:3, atk:4, hp:2, art:'🥷', desc:'', taunt:false, death:null },
-  { id:'mech', name:'Мех', cost:4, atk:4, hp:5, art:'🤖', desc:'Провокация', taunt:true, death:null },
-  { id:'alien', name:'Чужой', cost:5, atk:6, hp:3, art:'👽', desc:'Яд', taunt:false, poison:true, death:null },
-  { id:'god', name:'Бог', cost:10, atk:12, hp:12, art:'🌟', desc:'Провокация', taunt:true, death:null }
-];
-
-const HEROES = {
-  shade: { name: 'Шепот', icon: '🧙‍♀️', desc: 'Наносит 2 урона.', power: 'damage', val: 2, cards: ['worm', 'bat', 'rat', 'spirit', 'witch', 'bomber', 'titan', 'dragon', 'imp', 'demon'] },
-  knight: { name: 'Рыцарь', icon: '🛡️', desc: 'Дает 3 брони.', power: 'armor', val: 3, cards: ['golem', 'knight', 'titan', 'beast', 'worm', 'bat', 'slime', 'serpent', 'archer', 'mech'] },
-  healer: { name: 'Жрица', icon: '✨', desc: 'Лечит на 3 HP.', power: 'heal', val: 3, cards: ['slime', 'spirit', 'witch', 'golem', 'rat', 'bat', 'bomber', 'knight', 'angel', 'priest'] },
-  beast: { name: 'Зверь', icon: '🐺', desc: 'Дает +2 атаки.', power: 'buff', val: 2, cards: ['beast', 'serpent', 'bat', 'rat', 'worm', 'spirit', 'dragon', 'slime', 'hydra', 'ogre'] },
-  necro: { name: 'Некромант', icon: '💀', desc: 'Призывает скелета.', power: 'summon', val: 1, cards: ['spirit', 'worm', 'rat', 'slime', 'bomber', 'titan', 'dragon', 'witch', 'skeleton', 'ghoul', 'litch'] }
-};
-
-// ========== СОСТОЯНИЕ ИГРЫ ==========
-let state = { 
-    playerHp:30, enemyHp:30, mana:2, maxMana:2, playerArmor:0,
-    playerBoard:[], enemyBoard:[], hand:[], deck:[], enemyDeck:[], 
-    turn:1, playerTurn:true, isTutorial: false, tutorialStep: 0, mode: 'pve', 
-    playerHero: null, enemyHero: null, heroPowerUsed: false,
-    selectedAttacker: null, gameOver: false, isPvP: false, myId: null
-};
-let heroCustomDecks = {}; 
-try { heroCustomDecks = JSON.parse(localStorage.getItem('shadowHeroDecks')) || {}; } catch(e) { heroCustomDecks = {}; }
-
-let turnTimer = null, timeLeft = 20;
-let menuMode = 'pve';
-let actionLock = false;
-let enemyTurnTimeout = null;
-let tutorialEndTimeout = null;
-let ws = null;
-let matchmakingCanceled = false;
-
-// ========== WEB SOCKET (PvP) ==========
-function connectWebSocket() {
-    if (ws && ws.readyState === 1) return;
-    ws = new WebSocket('wss://shadow-game-quy1.onrender.com');
-    ws.onopen = () => {
-        log('Подключено к серверу');
-        ws.send(JSON.stringify({ type: 'find_match', heroId: state.playerHero }));
-    };
-    ws.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        handleServerMessage(data);
-    };
-    ws.onclose = () => {
-        log('Соединение потеряно');
-        if (state.isPvP && !state.gameOver) endGame(false);
-    };
-    ws.onerror = (e) => log('Ошибка WebSocket: ' + e.message);
-}
-
-function handleServerMessage(data) {
-    switch (data.type) {
-        case 'match_found':
-            state.isPvP = true;
-            state.myId = data.playerId;
-            state.playerHero = HEROES[data.heroId];
-            state.enemyHero = HEROES[data.opponentHeroId];
-            startPvPGame(data.firstTurn, data.deck, data.opponentDeck);
-            break;
-        case 'action':
-            applyOpponentAction(data.action);
-            break;
-        case 'game_over':
-            endGame(data.winner === state.myId);
-            break;
-        case 'error':
-            alert(data.message); backToMenu();
-            break;
-    }
-}
-
-function sendAction(action) {
-    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'player_action', action }));
-}
-
-function startPvPGame(firstTurn, deck, opponentDeck) {
-    state.mode = 'pvp';
-    state.playerTurn = firstTurn;
-    state.turn = 1;
-    state.mana = firstTurn ? 3 : 2;
-    state.maxMana = firstTurn ? 3 : 2;
-    state.playerHp = 30;
-    state.enemyHp = 30;
-    state.playerArmor = 0;
-    state.playerBoard = [];
-    state.enemyBoard = [];
-    state.hand = deck.slice(0, 4);
-    state.deck = deck.slice(4);
-    state.enemyDeck = opponentDeck;
-    state.heroPowerUsed = false;
-    state.selectedAttacker = null;
-    state.gameOver = false;
-    actionLock = false;
-    
-    showScreen('game');
-    document.getElementById('endScreen').classList.add('hidden');
-    render();
-    log('Игра началась! Ход ' + (firstTurn ? 'твой' : 'противника'));
-    if (state.playerTurn) startTimer();
-}
-
-function applyOpponentAction(action) {
-    if (state.gameOver) return;
-    switch (action.type) {
-        case 'playCard': {
-            const card = { ...CARD_POOL.find(c => c.id === action.cardId) };
-            card.uid = Math.random();
-            state.enemyBoard.push(card);
-            log(`Противник призвал: ${card.name}`);
-            render();
-            break;
-        }
-        case 'attack': {
-            const attacker = state.enemyBoard.find(c => c.uid === action.attackerUid);
-            const target = state.playerBoard.find(c => c.uid === action.targetUid);
-            if (attacker && target) {
-                if (attacker.poison) target.hp -= 999; else target.hp -= attacker.atk;
-                if (target.poison) attacker.hp -= 999; else attacker.hp -= target.atk;
-                if (target.hp <= 0) triggerDeath(target, state.enemyBoard);
-                if (attacker.hp <= 0) triggerDeath(attacker, state.playerBoard);
-                state.playerBoard = state.playerBoard.filter(c => c.hp > 0);
-                state.enemyBoard = state.enemyBoard.filter(c => c.hp > 0);
-                render();
-            }
-            break;
-        }
-        case 'attackHero': {
-            const atk = state.enemyBoard.find(c => c.uid === action.attackerUid);
-            if (atk) {
-                damagePlayer(atk.atk);
-                atk.canAttack = false;
-                render();
-                if (state.playerHp <= 0) endGame(false);
-            }
-            break;
-        }
-        case 'heroPower': {
-            const p = state.enemyHero;
-            if (p.power === 'damage') damagePlayer(p.val);
-            else if (p.power === 'heal') state.enemyHp = Math.min(30, state.enemyHp + p.val);
-            else if (p.power === 'armor') state.enemyArmor = (state.enemyArmor || 0) + p.val;
-            else if (p.power === 'buff' && state.enemyBoard.length > 0) state.enemyBoard[0].atk += p.val;
-            else if (p.power === 'summon') state.enemyBoard.push({ name:'Скелет', cost:0, atk:1, hp:1, art:'🦴', taunt:false, death:null, uid:Math.random(), canAttack:false });
-            log(`Противник использует способность!`);
-            render();
-            break;
-        }
-        case 'endTurn': {
-            state.playerTurn = true;
-            state.turn++;
-            state.maxMana = Math.min(10, state.maxMana + 1);
-            state.mana = state.maxMana;
-            state.heroPowerUsed = false;
-            state.playerBoard.forEach(c => c.canAttack = true);
-            drawCard('player');
-            render();
-            log('Твой ход!');
-            startTimer();
-            break;
-        }
-    }
-}
-
-// ========== ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ==========
-function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-
-function makeDeck(heroId){
-  let d=[];
-  const deckIds = heroCustomDecks[heroId] && heroCustomDecks[heroId].length > 0 ? heroCustomDecks[heroId] : HEROES[heroId].cards;
-  for(let i=0; i<40; i++) {
-      const cardId = deckIds[i % deckIds.length];
-      const baseCard = CARD_POOL.find(c => c.id === cardId);
-      if(baseCard) d.push({...baseCard, uid:Math.random()});
-  }
-  return d;
-}
-
-function damagePlayer(amount) {
-    const absorbed = Math.min(state.playerArmor, amount);
-    state.playerArmor -= absorbed;
-    state.playerHp -= (amount - absorbed);
-}
-
-function triggerDeath(dead, enemySide) {
-    if (dead.death === 'damage_all_3') enemySide.forEach(c => c.hp -= 3);
-    else if (dead.death === 'poison_all') enemySide.forEach(c => c.poison = true);
-}
-
-function drawCard(who){
-  if(who==='player'){
-    if(state.deck.length===0){
-        log('Колода пуста! Вы получаете 2 урона.');
-        damagePlayer(2);
-        if (state.playerHp <= 0) endGame(false);
-        return;
-    }
-    if (state.hand.length >= 15) {
-        const burned = state.deck.pop();
-        log(`Рука переполнена! ${burned.name} сгорает. Вы получаете 2 урона.`);
-        damagePlayer(2);
-        if (state.playerHp <= 0) { endGame(false); return; }
-        render();
-        return;
-    }
-    const c = state.deck.pop();
-    state.hand.push({...c, uid:Math.random()});
-    playSound('draw');
-  } else {
-    if(state.enemyDeck.length === 0) return;
-    const c = state.enemyDeck.pop();
-    if (c.cost <= state.maxMana && state.enemyBoard.length < 10) {
-        state.enemyBoard.push({...c, canAttack:false, justPlayed:true, uid:Math.random()});
-        log(`Враг призвал: ${c.name}`);
-    } else {
-        state.enemyDeck.unshift(c);
-    }
-  }
-}
-function log(msg){ document.getElementById('log').textContent = msg; }
-
-function cardHTML(c, isEnemy, inHand){
-  let cls = ['card'];
-  if (isEnemy) cls.push('enemy');
-  if (inHand && c.cost > state.mana) cls.push('disabled');
-  if (c.taunt) cls.push('taunt');
-  
-  if (!isEnemy && !inHand) {
-      if (state.selectedAttacker === c) cls.push('selected-attacker');
-      else if (c.canAttack) cls.push('can-attack-player');
-      else cls.push('cant-attack');
-  }
-  
-  if (isEnemy && !inHand && state.selectedAttacker) cls.push('targetable');
-  
-  if (inHand && state.isTutorial && state.tutorialStep === 2 && c.cost <= state.mana) cls.push('tutorial-highlight');
-  
-  let desc = c.desc;
-  if (c.poison) desc = '☠️ ' + desc;
-  
-  return `<div class="${cls.join(' ')}" data-uid="${c.uid}">
-    <div class="cost">${c.cost}</div>
-    <div class="name">${c.name}</div>
-    <div class="art">${c.art}</div>
-    <div class="desc">${desc}</div>
-    <div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div>
-  </div>`;
-}
-
-function render(){
-  document.querySelectorAll('.tutorial-tooltip').forEach(t => t.remove());
-
-  document.getElementById('enemyHp').textContent = Math.max(0,state.enemyHp);
-  document.getElementById('playerHp').textContent = Math.max(0,state.playerHp);
-  document.getElementById('playerArmor').textContent = state.playerArmor > 0 ? `🛡${state.playerArmor}` : '';
-  document.getElementById('mana').textContent = `${state.mana}/${state.maxMana}`;
-  document.getElementById('turnNum').textContent = state.turn;
-  
-  document.getElementById('playerPortrait').textContent = state.playerHero ? state.playerHero.icon : '🧙‍♀️';
-  document.getElementById('enemyPortrait').textContent = state.enemyHero ? state.enemyHero.icon : '👹';
-
-  const enemyPortrait = document.getElementById('enemyPortrait');
-  const enemyHasTaunt = state.enemyBoard.some(c => c.taunt);
-  enemyPortrait.classList.toggle('targetable', !!state.selectedAttacker && !enemyHasTaunt);
-
-  document.getElementById('enemyBoard').innerHTML = state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');
-  document.getElementById('playerBoard').innerHTML = state.playerBoard.map(c=>cardHTML(c,false,false)).join('');
-  document.getElementById('hand').innerHTML = state.hand.map(c=>cardHTML(c,false,true)).join('');
-
-  let canEndTurn = state.playerTurn && !state.gameOver;
-  if (state.isTutorial && state.tutorialStep < 4) canEndTurn = false;
-  document.getElementById('endTurn').disabled = !canEndTurn;
-  
-  document.getElementById('heroPowerBtn').disabled = !state.playerTurn || state.gameOver || state.heroPowerUsed || state.mana < 2;
-
-  // Клики по руке
-  document.querySelectorAll('#hand .card').forEach(el=>{
-    el.onclick = ()=>{
-      if(!state.playerTurn || state.gameOver || actionLock) return;
-      if (state.isTutorial && state.tutorialStep !== 2) return;
-      const uid = +el.dataset.uid;
-      const card = state.hand.find(c=>c.uid===uid);
-      if(!card || card.cost>state.mana) return;
-      if (state.playerBoard.length >= 10) { log('На столе максимум 10 существ!'); return; }
-      
-      if (state.isPvP) {
-        actionLock = true;
-        const idx = state.hand.indexOf(card);
-        if(idx===-1) { actionLock = false; return; }
-        state.hand.splice(idx,1);
-        state.mana -= card.cost;
-        state.playerBoard.push({...card, canAttack:true, uid:Math.random()});
-        log(`Ты призвал: ${card.name}`);
-        sendAction({ type:'playCard', cardId: card.id });
-        render();
-        actionLock = false;
-      } else {
-        playCard(card, el);
-      }
-    };
-  });
-
-  // Клики по своим картам на столе
-  document.querySelectorAll('#playerBoard .card').forEach(el=>{
-    el.onclick = (e)=>{
-      e.stopPropagation();
-      if(!state.playerTurn || state.gameOver || actionLock) return;
-      if (state.isTutorial && state.tutorialStep !== 3) return;
-      const uid = +el.dataset.uid;
-      const card = state.playerBoard.find(c=>c.uid===uid);
-      if(card && card.canAttack) {
-          state.selectedAttacker = card;
-          log(`Выбран ${card.name}. Выберите цель.`);
-          render();
-      }
-    };
-  });
-
-  // Клики по вражеским картам
-  document.querySelectorAll('#enemyBoard .card').forEach(el=>{
-    el.onclick = (e)=>{
-      e.stopPropagation();
-      if (!state.playerTurn || state.gameOver || !state.selectedAttacker || actionLock) return;
-      const uid = +el.dataset.uid;
-      const target = state.enemyBoard.find(c=>c.uid===uid);
-      if (!target) return;
-      let hasTaunt = state.enemyBoard.some(c => c.taunt);
-      if (hasTaunt && !target.taunt) { log('Сначала нужно атаковать существо с Провокацией!'); return; }
-      
-      if (state.isPvP) {
-        const attacker = state.selectedAttacker;
-        if (attacker.poison) target.hp -= 999; else target.hp -= attacker.atk;
-        if (target.poison) attacker.hp -= 999; else attacker.hp -= target.atk;
-        log(`${attacker.name} бьёт ${target.name}`);
-        if (target.hp <= 0) triggerDeath(target, state.playerBoard);
-        if (attacker.hp <= 0) triggerDeath(attacker, state.enemyBoard);
-        state.playerBoard = state.playerBoard.filter(c => c.hp > 0);
-        state.enemyBoard = state.enemyBoard.filter(c => c.hp > 0);
-        attacker.canAttack = false;
-        state.selectedAttacker = null;
-        sendAction({ type:'attack', attackerUid: attacker.uid, targetUid: target.uid });
-        render();
-      } else {
-        attack(state.selectedAttacker, target);
-      }
-    };
-  });
-
-  // Клик по портрету врага
-  enemyPortrait.onclick = (e) => {
-      e.stopPropagation();
-      if (!state.playerTurn || state.gameOver || !state.selectedAttacker || actionLock) return;
-      let hasTaunt = state.enemyBoard.some(c => c.taunt);
-      if (hasTaunt) { log('Нельзя атаковать героя, пока на столе есть Провокация!'); return; }
-      
-      if (state.isPvP) {
-        const attacker = state.selectedAttacker;
-        state.enemyHp -= attacker.atk;
-        log(`${attacker.name} бьёт героя напрямую!`);
-        attacker.canAttack = false;
-        state.selectedAttacker = null;
-        sendAction({ type:'attackHero', attackerUid: attacker.uid });
-        if (state.enemyHp <= 0) endGame(true);
-        render();
-      } else {
-        attackHero(state.selectedAttacker);
-      }
-  };
-  
-  document.body.onclick = () => {
-      if (state.selectedAttacker && !actionLock) {
-          state.selectedAttacker = null;
-          render();
-      }
-  };
-
-  if (state.isTutorial && state.tutorialStep === 3) {
-      const card = document.querySelector('#playerBoard .card');
-      if (card) {
-          const rect = card.getBoundingClientRect();
-          const tooltip = document.createElement('div');
-          tooltip.className = 'tutorial-tooltip';
-          tooltip.textContent = 'Нажми сюда, чтобы выбрать, а затем на врага.';
-          tooltip.style.left = (rect.left + rect.width/2 - 60) + 'px';
-          tooltip.style.top = (rect.top - 40) + 'px';
-          tooltip.style.position = 'absolute';
-          tooltip.style.background = '#ffd76b';
-          tooltip.style.color = '#000';
-          tooltip.style.padding = '8px 12px';
-          tooltip.style.borderRadius = '8px';
-          tooltip.style.zIndex = '50';
-          tooltip.style.pointerEvents = 'none';
-          document.body.appendChild(tooltip);
-      }
-  }
-}
-
-// PvE версии
-function playCard(card, el){
-  if (actionLock) return;
-  const idx = state.hand.indexOf(card);
-  if(idx===-1) return;
-  actionLock = true;
-  
-  el.style.transform = 'scale(0.5) translateY(-50px)'; el.style.opacity = '0';
-  playSound('play');
-  setTimeout(() => {
-    actionLock = false;
-    if (state.gameOver) return;
-    const i = state.hand.indexOf(card);
-    if (i === -1 || card.cost > state.mana || state.playerBoard.length >= 10) { render(); return; }
-    state.hand.splice(i,1);
-    state.mana -= card.cost;
-    
-    const canAttackNow = state.isTutorial && state.tutorialStep === 2;
-    state.playerBoard.push({...card, canAttack:canAttackNow, justPlayed:true, uid:Math.random()});
-    
-    log(`Ты призвал: ${card.name}`);
-    if (state.isTutorial && state.tutorialStep === 2) { 
-        state.tutorialStep = 3; 
-        showTutorialStep(3); 
-    }
-    render();
-  }, 200);
-}
-
-function attack(attacker, target){
-  if (actionLock || !attacker.canAttack) return;
-  actionLock = true;
-  playSound('hit');
-  
-  const attackerEl = document.querySelector(`#playerBoard .card[data-uid="${attacker.uid}"]`);
-  const targetEl = document.querySelector(`#enemyBoard .card[data-uid="${target.uid}"]`);
-  
-  if(attackerEl) attackerEl.style.transform = 'translateY(-30px) scale(1.1)';
-  
-  setTimeout(() => { 
-      actionLock = false;
-      if (state.gameOver) return;
-      if(attackerEl) attackerEl.style.transform = ''; 
-      
-      if (attacker.poison) target.hp -= 999; else target.hp -= attacker.atk;
-      if (target.poison) attacker.hp -= 999; else attacker.hp -= target.atk;
-      
-      log(`${attacker.name} бьёт ${target.name}`);
-      if(targetEl) { targetEl.classList.add('damage-hit'); setTimeout(()=>targetEl.classList.remove('damage-hit'), 400); }
-  
-      if(target.hp<=0){ 
-          log(`${target.name} рассыпался`);
-          triggerDeath(target, state.playerBoard);
-      }
-      if(attacker.hp<=0){ 
-          log(`${attacker.name} уходит в тень`); 
-          triggerDeath(attacker, state.enemyBoard);
-      }
-      
-      state.playerBoard = state.playerBoard.filter(c => c.hp > 0);
-      state.enemyBoard = state.enemyBoard.filter(c => c.hp > 0);
-      
-      attacker.canAttack = false;
-      state.selectedAttacker = null;
-      render();
-  }, 200);
-}
-
-function attackHero(attacker){
-  if (actionLock || !attacker.canAttack) return;
-  actionLock = true;
-  playSound('hit');
-  
-  const attackerEl = document.querySelector(`#playerBoard .card[data-uid="${attacker.uid}"]`);
-  const enemyPortrait = document.getElementById('enemyPortrait');
-  
-  if(attackerEl) attackerEl.style.transform = 'translateY(-30px) scale(1.1)';
-  enemyPortrait.classList.add('damage-hit');
-  
-  setTimeout(() => {
-      actionLock = false;
-      enemyPortrait.classList.remove('damage-hit');
-      if (state.gameOver) return;
-      if(attackerEl) attackerEl.style.transform = '';
-      
-      state.enemyHp -= attacker.atk;
-      log(`${attacker.name} бьёт героя напрямую!`);
-      
-      attacker.canAttack = false;
-      state.selectedAttacker = null;
-      
-      if(state.enemyHp<=0) return endGame(true);
-      
-      if (state.isTutorial && state.tutorialStep === 3) { state.tutorialStep = 4; showTutorialStep(4); }
-      render();
-  }, 200);
-}
-
-function useHeroPower() {
-    if (!state.playerTurn || state.gameOver || actionLock || state.heroPowerUsed || state.mana < 2 || !state.playerHero) return;
-    
-    const p = state.playerHero;
-
-    // Проверки
-    if (p.power === 'buff' && state.playerBoard.length === 0) {
-        log('Нет существа для усиления!');
-        return;
-    }
-    if (p.power === 'summon' && state.playerBoard.length >= 10) {
-        log('На столе нет места для скелета!');
-        return;
-    }
-
-    state.mana -= 2;
-    state.heroPowerUsed = true;
-    playSound('click');
-    
-    if (state.isPvP) {
-        // Отправляем серверу
-        sendAction({ type: 'heroPower' });
-    }
-    
-    if (p.power === 'damage') { state.enemyHp -= p.val; log(`Способность: ${p.val} урона!`); }
-    else if (p.power === 'heal') { state.playerHp = Math.min(30, state.playerHp + p.val); log(`Способность: Лечение на ${p.val}!`); }
-    else if (p.power === 'armor') { state.playerArmor += p.val; log(`Способность: +${p.val} брони!`); }
-    else if (p.power === 'buff') {
-        state.playerBoard[0].atk += p.val; log(`Способность: Бафф +${p.val} атаки!`);
-    }
-    else if (p.power === 'summon') {
-        state.playerBoard.push({ name:'Скелет', cost:0, atk:1, hp:1, art:'🦴', desc:'', taunt:false, death:null, uid:Math.random(), canAttack:false });
-        log(`Способность: Призыв скелета!`);
-    }
-    
-    if (state.enemyHp <= 0) return endGame(true);
-    render();
-}
-
-function endTurn(){
-  if(!state.playerTurn || state.gameOver) return;
-  if (actionLock) { setTimeout(endTurn, 250); return; }
-  
-  if (state.isPvP) {
-      sendAction({ type:'endTurn' });
-      state.playerTurn = false;
-      state.selectedAttacker = null;
-      clearInterval(turnTimer);
-      log('Ожидание хода противника...');
-      render();
-      return;
-  }
-  
-  // PvE
-  state.playerTurn = false;
-  state.selectedAttacker = null;
-  clearInterval(turnTimer);
-  playSound('click');
-  render();
-  enemyTurnTimeout = setTimeout(()=>{ enemyTurn(); }, 600);
-}
-
-function enemyTurn(){
-  if (state.gameOver) return;
-
-  drawCard('enemy');
-
-  if (!state.isTutorial) {
-      [...state.enemyBoard].forEach(c=>{
-        if (c.canAttack === false || c.hp <= 0) return;
-        const alive = state.playerBoard.filter(t => t.hp > 0);
-        if (alive.length > 0) {
-          const t = alive.find(x => x.taunt) || alive[0];
-          if (c.poison) t.hp -= 999; else t.hp -= c.atk;
-          if (t.poison) c.hp -= 999; else c.hp -= t.atk;
-          if (t.hp <= 0) triggerDeath(t, state.enemyBoard);
-          if (c.hp <= 0) triggerDeath(c, state.playerBoard);
-        } else {
-          damagePlayer(c.atk);
-        }
-      });
-      state.playerBoard = state.playerBoard.filter(t => t.hp > 0);
-  }
-
-  state.enemyBoard = state.enemyBoard.filter(c=>c.hp>0);
-  if(state.playerHp<=0) return endGame(false);
-
-  state.turn++;
-  state.maxMana = Math.min(10, state.maxMana+1);
-  state.mana = state.maxMana;
-  state.playerTurn = true;
-  state.heroPowerUsed = false;
-  
-  state.playerBoard.forEach(c=>c.canAttack=true);
-  state.enemyBoard.forEach(c=>c.canAttack=true);
-  
-  if(!state.isTutorial) drawCard('player');
-  if (state.gameOver) return;
-  
-  let msg = 'Твой ход. Тени ждут.';
-  if (state.turn === 2 && state.enemyHero && state.enemyHero.power === 'damage') {
-      damagePlayer(2);
-      msg = 'Враг использует способность! Твой ход.';
-      if (state.playerHp <= 0) return endGame(false);
-  }
-  
-  log(msg);
-  render();
-  startTimer();
-}
-
-function endGame(win){
-  state.gameOver = true;
-  state.playerTurn = false;
-  state.selectedAttacker = null;
-  actionLock = false;
-  clearInterval(turnTimer);
-  clearTimeout(enemyTurnTimeout);
-  render();
-  document.getElementById('endScreen').classList.remove('hidden');
-  document.getElementById('endText').textContent = win ? 'Ты победил.' : 'Ты пал.';
-  document.getElementById('endTurn').disabled = true;
-}
-
-// ========== УПРАВЛЕНИЕ ЭКРАНАМИ ==========
-function showScreen(screenId) {
-    ['mainMenu', 'game', 'deckBuilderScreen', 'shopScreen', 'matchmakingScreen'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-    });
-    document.getElementById(screenId).classList.remove('hidden');
-    
-    if (screenId === 'game') {
-        document.getElementById('bgMenu').style.opacity = '0';
-        document.getElementById('fogMenu').style.opacity = '0';
-        document.getElementById('statueLeft').style.opacity = '0';
-        document.getElementById('statueRight').style.opacity = '0';
-        document.getElementById('bgGame').style.opacity = '1';
-        playBGM('battle');
-    } else {
-        document.getElementById('bgMenu').style.opacity = '1';
-        document.getElementById('fogMenu').style.opacity = '1';
-        document.getElementById('statueLeft').style.opacity = '1';
-        document.getElementById('statueRight').style.opacity = '1';
-        document.getElementById('bgGame').style.opacity = '0';
-        playBGM('menu');
-    }
-}
-
-function renderMenu() {
-    const list = document.getElementById('heroShowcase');
-    list.innerHTML = Object.keys(HEROES).map(k => `
-        <div class="hero-slot" onclick="selectHero('${k}')" id="slot-${k}">
-            <div class="hero-slot-portrait">${HEROES[k].icon}</div>
-            <div class="hero-name">${HEROES[k].name}</div>
-            <div class="hero-desc">${HEROES[k].desc}</div>
-            <button class="hero-play-btn" onclick="startGame(false, menuMode, '${k}'); event.stopPropagation();">Играть</button>
-            <button class="hero-deck-btn" onclick="openDeckBuilder('${k}'); event.stopPropagation();">Колода</button>
-        </div>
-    `).join('');
-}
-
-function selectHero(heroId) {
-    playSound('click');
-    document.querySelectorAll('.hero-slot').forEach(el => el.classList.remove('selected'));
-    const slot = document.getElementById('slot-' + heroId);
-    if (slot) slot.classList.add('selected');
-}
-
-function setMenuMode(mode) {
-    playSound('click');
-    menuMode = mode;
-    document.getElementById('btn-pve').classList.toggle('active', mode === 'pve');
-    document.getElementById('btn-pvp').classList.toggle('active', mode === 'pvp');
-}
-
-function startTimer() {
-    clearInterval(turnTimer);
-    timeLeft = 20;
-    document.getElementById('timerText').textContent = timeLeft;
-    if (!state.playerTurn || state.isTutorial || state.gameOver) return;
-    document.getElementById('timerBar').style.transition = 'none';
-    document.getElementById('timerBar').style.transform = 'scaleX(1)';
-    setTimeout(() => { document.getElementById('timerBar').style.transition = 'transform 1s linear'; }, 50);
-    turnTimer = setInterval(() => {
-        timeLeft--;
-        document.getElementById('timerText').textContent = timeLeft;
-        document.getElementById('timerBar').style.transform = `scaleX(${timeLeft / 20})`;
-        if (timeLeft <= 0) { clearInterval(turnTimer); endTurn(); }
-    }, 1000);
-}
-
-function startGame(isTutorial, mode, heroId) {
-  playSound('click');
-  clearInterval(turnTimer);
-  clearTimeout(enemyTurnTimeout);
-  clearTimeout(tutorialEndTimeout);
-  actionLock = false;
-  
-  if (mode === 'pvp' && !isTutorial) {
-      state.playerHero = heroId; // строка
-      showScreen('matchmakingScreen');
-      connectWebSocket();
-      return;
-  }
-  
-  // PvE или обучение
-  const heroKeys = Object.keys(HEROES);
-  const enemyHeroId = heroKeys[Math.floor(Math.random() * heroKeys.length)];
-
-  state = {
-    playerHp:30, enemyHp:30, mana:2, maxMana:2, playerArmor:0,
-    playerBoard:[], enemyBoard:[], hand:[], deck:[], enemyDeck:[],
-    turn:1, playerTurn:true, isTutorial: isTutorial, tutorialStep: 0, mode: mode,
-    playerHero: HEROES[heroId], enemyHero: HEROES[enemyHeroId],
-    heroPowerUsed: false, selectedAttacker: null, gameOver: false, isPvP: false
-  };
-
-  state.deck = makeDeck(heroId);
-  shuffle(state.deck);
-  state.enemyDeck = makeDeck(enemyHeroId);
-  shuffle(state.enemyDeck);
-  
-  for(let i=0;i<4;i++) drawCard('player');
-  
-  showScreen('game');
-  document.getElementById('endScreen').classList.add('hidden');
-  render();
-  log(`Герой: ${state.playerHero.name} против ${state.enemyHero.name}.`);
-  startTimer();
-  
-  if (isTutorial) showTutorialStep(1);
-}
-
-function backToMenu() {
-  playSound('click');
-  state.gameOver = true;
-  state.playerTurn = false;
-  state.selectedAttacker = null;
-  actionLock = false;
-  clearInterval(turnTimer);
-  clearTimeout(enemyTurnTimeout);
-  clearTimeout(tutorialEndTimeout);
-  if (ws) { ws.close(); ws = null; }
-  document.getElementById('tutorialOverlay').classList.add('hidden');
-  document.querySelectorAll('.tutorial-tooltip').forEach(t => t.remove());
-  showScreen('mainMenu');
-}
-
-function cancelMatchmaking() {
-    if (ws) { ws.close(); ws = null; }
-    showScreen('mainMenu');
-}
-
-// ========== КОНСТРУКТОР КОЛОД ==========
-let currentEditingHero = null;
-let tempDeck = [];
-
-function openDeckBuilder(heroId) {
-    playSound('click');
-    currentEditingHero = heroId;
-    document.getElementById('currentHeroName').textContent = HEROES[heroId].name;
-    
-    if (heroCustomDecks[heroId] && heroCustomDecks[heroId].length > 0) {
-        tempDeck = [...heroCustomDecks[heroId]];
-    } else {
-        tempDeck = [...HEROES[heroId].cards];
-    }
-    
-    showScreen('deckBuilderScreen');
-    renderDeckBuilder();
-}
-
-function renderDeckBuilder() {
-  const list = document.getElementById('deckList');
-  document.getElementById('deckCount').textContent = tempDeck.length;
-  
-  const allowedCards = CARD_POOL.filter(c => HEROES[currentEditingHero].cards.includes(c.id));
-  
-  list.innerHTML = allowedCards.map(c => {
-    const count = tempDeck.filter(id => id === c.id).length;
-    return `<div class="deck-card-selector">
-      <div class="card" style="transform:scale(0.8); margin-bottom:-15px; cursor:default; animation:none;">
-        <div class="cost">${c.cost}</div><div class="name">${c.name}</div><div class="art">${c.art}</div>
-        <div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div>
-      </div>
-      <div style="display:flex; gap:5px; align-items:center; margin-top:10px;">
-        <button class="btn" onclick="removeCardFromDeck('${c.id}')">-</button>
-        <span style="font-size:14px; font-weight:bold; color:#ffd76b; width:15px; text-align:center;">${count}</span>
-        <button class="btn" onclick="addCardToDeck('${c.id}')">+</button>
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function addCardToDeck(id) {
-  if (tempDeck.length >= 40) return alert('Максимум 40!');
-  if (tempDeck.filter(x => x === id).length >= 3) return alert('Максимум 3 копии!');
-  tempDeck.push(id); renderDeckBuilder();
-}
-function removeCardFromDeck(id) {
-  const idx = tempDeck.indexOf(id); if (idx !== -1) { tempDeck.splice(idx, 1); renderDeckBuilder(); }
-}
-function saveDeck() {
-  if (tempDeck.length < 10) return alert('Минимум 10 карт!');
-  heroCustomDecks[currentEditingHero] = [...tempDeck];
-  localStorage.setItem('shadowHeroDecks', JSON.stringify(heroCustomDecks));
-  alert('Колода сохранена!'); showScreen('mainMenu');
-}
-
-// ========== ОБУЧЕНИЕ ==========
-function finishTutorialTurn() {
-  document.getElementById('tutorialOverlay').classList.add('hidden');
-  endTurn();
-  tutorialEndTimeout = setTimeout(() => showTutorialStep(5), 1000);
-}
-
-function showTutorialStep(step) {
-  if (state.gameOver) return;
-  state.tutorialStep = step;
-  const overlay = document.getElementById('tutorialOverlay');
-  const box = overlay.querySelector('.tutorial-box');
-  if (step === 5) {
-      overlay.classList.add('hidden');
-      state.isTutorial = false;
-      log('Обучение завершено. Удачи в бою!');
-      render();
-      startTimer();
-      return;
-  }
-  if (step === 1 || step === 2 || step === 4) {
-      overlay.classList.remove('hidden');
-      if (step === 1) box.innerHTML = `<h2>Мана и Карты</h2><p>Синие цифры — стоимость карты. У тебя есть <b>2 маны</b>. Выкладывай только то, на что хватает.</p><button class="btn" onclick="showTutorialStep(2)">Понятно</button>`;
-      else if (step === 2) {
-          box.innerHTML = `<h2>Твой ход</h2><p>Выложи карту с желтой подсветкой.</p><button class="btn" onclick="document.getElementById('tutorialOverlay').classList.add('hidden'); render();">Скрыть</button>`;
-          render();
-      }
-      else if (step === 4) box.innerHTML = `<h2>Конец хода</h2><p>Нажми кнопку внизу.</p><button class="btn" onclick="finishTutorialTurn()">Завершить</button>`;
-  } else if (step === 3) { overlay.classList.add('hidden'); render(); }
-}
-
-// ========== ИНИЦИАЛИЗАЦИЯ ==========
-document.getElementById('fullscreenBtn').onclick = function() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
-    else document.exitFullscreen();
-};
-document.getElementById('endTurn').onclick = endTurn;
-initAudio();
-renderMenu();
+const CARD_POOL=[{id:'worm',name:'Червь',cost:1,atk:1,hp:2,art:'🪱',desc:'',taunt:false,death:null},{id:'bat',name:'Мышь',cost:1,atk:2,hp:1,art:'🦇',desc:'',taunt:false,death:null},{id:'rat',name:'Крыса',cost:1,atk:1,hp:1,art:'🐀',desc:'Яд',taunt:false,poison:true,death:null},{id:'spirit',name:'Дух',cost:2,atk:3,hp:1,art:'👻',desc:'',taunt:false,death:null},{id:'golem',name:'Голем',cost:2,atk:2,hp:4,art:'🗿',desc:'Провокация',taunt:true,death:null},{id:'slime',name:'Слизь',cost:2,atk:1,hp:3,art:'🟢',desc:'Яд при смерти',taunt:false,death:'poison_all'},{id:'archer',name:'Лучник',cost:2,atk:2,hp:2,art:'🏹',desc:'',taunt:false,death:null},{id:'imp',name:'Бес',cost:2,atk:3,hp:2,art:'👺',desc:'',taunt:false,death:null},{id:'skeleton',name:'Скелет',cost:2,atk:2,hp:2,art:'💀',desc:'',taunt:false,death:null},{id:'knight',name:'Рыцарь',cost:3,atk:3,hp:4,art:'⚔️',desc:'',taunt:false,death:null},{id:'witch',name:'Ведьма',cost:3,atk:2,hp:4,art:'🧙‍♀️',desc:'',taunt:false,death:null},{id:'bomber',name:'Бомбардир',cost:3,atk:2,hp:3,art:'💣',desc:'3 урона при смерти',taunt:false,death:'damage_all_3'},{id:'serpent',name:'Змей',cost:3,atk:4,hp:3,art:'🐍',desc:'Яд',taunt:false,poison:true,death:null},{id:'priest',name:'Жрец',cost:3,atk:1,hp:5,art:'⛪',desc:'',taunt:false,death:null},{id:'ogre',name:'Огр',cost:3,atk:5,hp:2,art:'👹',desc:'',taunt:false,death:null},{id:'beast',name:'Зверь',cost:4,atk:5,hp:4,art:'🐗',desc:'',taunt:false,death:null},{id:'demon',name:'Демон',cost:4,atk:6,hp:2,art:'😈',desc:'',taunt:false,death:null},{id:'gargoyle',name:'Гаргулья',cost:4,atk:3,hp:5,art:'🗿',desc:'Провокация',taunt:true,death:null},{id:'elemental',name:'Элементаль',cost:4,atk:4,hp:4,art:'🔥',desc:'',taunt:false,death:null},{id:'ghoul',name:'Упырь',cost:4,atk:3,hp:3,art:'🧟',desc:'Яд',taunt:false,poison:true,death:null},{id:'titan',name:'Титан',cost:5,atk:6,hp:6,art:'💀',desc:'Провокация',taunt:true,death:null},{id:'litch',name:'Лич',cost:5,atk:4,hp:4,art:'🧟',desc:'3 урона при смерти',taunt:false,death:'damage_all_3'},{id:'hydra',name:'Гидра',cost:5,atk:5,hp:5,art:'🐉',desc:'',taunt:false,death:null},{id:'angel',name:'Ангел',cost:6,atk:5,hp:6,art:'👼',desc:'',taunt:false,death:null},{id:'dragon',name:'Дракон',cost:6,atk:8,hp:8,art:'🐉',desc:'',taunt:false,death:null},{id:'demon_lord',name:'Владыка Демонов',cost:7,atk:7,hp:7,art:'👿',desc:'',taunt:false,death:null},{id:'void',name:'Пустота',cost:7,atk:9,hp:9,art:'🌑',desc:'Провокация',taunt:true,death:null},{id:'deathwing',name:'Смертокрыл',cost:8,atk:10,hp:10,art:'🐲',desc:'Провокация',taunt:true,death:null},{id:'wisp',name:'Огонек',cost:0,atk:1,hp:1,art:'✨',desc:'',taunt:false,death:null},{id:'murloc',name:'Мурлок',cost:1,atk:1,hp:1,art:'🐟',desc:'',taunt:false,death:null},{id:'pirate',name:'Пират',cost:2,atk:3,hp:1,art:'🏴‍☠️',desc:'',taunt:false,death:null},{id:'ninja',name:'Ниндзя',cost:3,atk:4,hp:2,art:'🥷',desc:'',taunt:false,death:null},{id:'mech',name:'Мех',cost:4,atk:4,hp:5,art:'🤖',desc:'Провокация',taunt:true,death:null},{id:'alien',name:'Чужой',cost:5,atk:6,hp:3,art:'👽',desc:'Яд',taunt:false,poison:true,death:null},{id:'god',name:'Бог',cost:10,atk:12,hp:12,art:'🌟',desc:'Провокация',taunt:true,death:null}];
+const HEROES={shade:{name:'Шепот',icon:'🧙‍♀️',desc:'Наносит 2 урона.',power:'damage',val:2,cards:['worm','bat','rat','spirit','witch','bomber','titan','dragon','imp','demon']},knight:{name:'Рыцарь',icon:'🛡️',desc:'Дает 3 брони.',power:'armor',val:3,cards:['golem','knight','titan','beast','worm','bat','slime','serpent','archer','mech']},healer:{name:'Жрица',icon:'✨',desc:'Лечит на 3 HP.',power:'heal',val:3,cards:['slime','spirit','witch','golem','rat','bat','bomber','knight','angel','priest']},beast:{name:'Зверь',icon:'🐺',desc:'Дает +2 атаки.',power:'buff',val:2,cards:['beast','serpent','bat','rat','worm','spirit','dragon','slime','hydra','ogre']},necro:{name:'Некромант',icon:'💀',desc:'Призывает скелета.',power:'summon',val:1,cards:['spirit','worm','rat','slime','bomber','titan','dragon','witch','skeleton','ghoul','litch']}};
+// ========== СОСТОЯНИЕ ==========
+let state={playerHp:30,enemyHp:30,mana:2,maxMana:2,playerArmor:0,playerBoard:[],enemyBoard:[],hand:[],deck:[],enemyDeck:[],turn:1,playerTurn:true,isTutorial:false,tutorialStep:0,mode:'pve',playerHero:null,enemyHero:null,heroPowerUsed:false,selectedAttacker:null,gameOver:false,isPvP:false,myId:null};
+let heroCustomDecks={};try{heroCustomDecks=JSON.parse(localStorage.getItem('shadowHeroDecks'))||{};}catch(e){heroCustomDecks={};}
+let turnTimer=null,timeLeft=20,menuMode='pve',actionLock=false,enemyTurnTimeout=null,tutorialEndTimeout=null,ws=null,matchmakingCanceled=false;
+// ========== WEB SOCKET ==========
+function connectWebSocket(){if(ws&&ws.readyState===1)return;ws=new WebSocket('wss://shadow-game-quy1.onrender.com');ws.onopen=()=>{log('Подключено к серверу');ws.send(JSON.stringify({type:'find_match',heroId:state.playerHero}));};ws.onmessage=(event)=>{const data=JSON.parse(event.data);handleServerMessage(data);};ws.onclose=()=>{log('Соединение потеряно');if(state.isPvP&&!state.gameOver)endGame(false);};ws.onerror=(e)=>log('Ошибка WebSocket: '+e.message);}
+function handleServerMessage(data){switch(data.type){case'match_found':state.isPvP=true;state.myId=data.playerId;state.playerHero=HEROES[data.heroId];state.enemyHero=HEROES[data.opponentHeroId];startPvPGame(data.firstTurn,data.deck,data.opponentDeck);break;case'action':applyOpponentAction(data.action);break;case'game_over':endGame(data.winner===state.myId);break;case'error':alert(data.message);backToMenu();break;}}
+function sendAction(action){if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'player_action',action}));}
+function startPvPGame(firstTurn,deck,opponentDeck){state.mode='pvp';state.playerTurn=firstTurn;state.turn=1;state.mana=firstTurn?3:2;state.maxMana=firstTurn?3:2;state.playerHp=30;state.enemyHp=30;state.playerArmor=0;state.playerBoard=[];state.enemyBoard=[];state.hand=deck.slice(0,4);state.deck=deck.slice(4);state.enemyDeck=opponentDeck;state.heroPowerUsed=false;state.selectedAttacker=null;state.gameOver=false;actionLock=false;showScreen('game');document.getElementById('endScreen').classList.add('hidden');render();log('Игра началась! Ход '+(firstTurn?'твой':'противника'));if(state.playerTurn)startTimer();}
+function applyOpponentAction(action){if(state.gameOver)return;switch(action.type){case'playCard':{const card={...CARD_POOL.find(c=>c.id===action.cardId)};card.uid=Math.random();state.enemyBoard.push(card);log(`Противник призвал: ${card.name}`);render();break;}case'attack':{const attacker=state.enemyBoard.find(c=>c.uid===action.attackerUid);const target=state.playerBoard.find(c=>c.uid===action.targetUid);if(attacker&&target){if(attacker.poison)target.hp-=999;else target.hp-=attacker.atk;if(target.poison)attacker.hp-=999;else attacker.hp-=target.atk;if(target.hp<=0)triggerDeath(target,state.enemyBoard);if(attacker.hp<=0)triggerDeath(attacker,state.playerBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);render();}break;}case'attackHero':{const atk=state.enemyBoard.find(c=>c.uid===action.attackerUid);if(atk){damagePlayer(atk.atk);atk.canAttack=false;render();if(state.playerHp<=0)endGame(false);}break;}case'heroPower':{const p=state.enemyHero;if(p.power==='damage')damagePlayer(p.val);else if(p.power==='heal')state.enemyHp=Math.min(30,state.enemyHp+p.val);else if(p.power==='armor')state.enemyArmor=(state.enemyArmor||0)+p.val;else if(p.power==='buff'&&state.enemyBoard.length>0)state.enemyBoard[0].atk+=p.val;else if(p.power==='summon')state.enemyBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false});log(`Противник использует способность!`);render();break;}case'endTurn':{state.playerTurn=true;state.turn++;state.maxMana=Math.min(10,state.maxMana+1);state.mana=state.maxMana;state.heroPowerUsed=false;state.playerBoard.forEach(c=>c.canAttack=true);drawCard('player');render();log('Твой ход!');startTimer();break;}}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeDeck(heroId){let d=[];const deckIds=heroCustomDecks[heroId]&&heroCustomDecks[heroId].length>0?heroCustomDecks[heroId]:HEROES[heroId].cards;for(let i=0;i<40;i++){const cardId=deckIds[i%deckIds.length];const baseCard=CARD_POOL.find(c=>c.id===cardId);if(baseCard)d.push({...baseCard,uid:Math.random()});}return d;}
+function damagePlayer(amount){const absorbed=Math.min(state.playerArmor,amount);state.playerArmor-=absorbed;state.playerHp-=(amount-absorbed);}
+function triggerDeath(dead,enemySide){if(dead.death==='damage_all_3')enemySide.forEach(c=>c.hp-=3);else if(dead.death==='poison_all')enemySide.forEach(c=>c.poison=true);}
+function drawCard(who){if(who==='player'){if(state.deck.length===0){log('Колода пуста! Вы получаете 2 урона.');damagePlayer(2);if(state.playerHp<=0)endGame(false);return;}if(state.hand.length>=15){const burned=state.deck.pop();log(`Рука переполнена! ${burned.name} сгорает. Вы получаете 2 урона.`);damagePlayer(2);if(state.playerHp<=0){endGame(false);return;}render();return;}const c=state.deck.pop();state.hand.push({...c,uid:Math.random()});playSound('draw');}else{if(state.enemyDeck.length===0)return;const c=state.enemyDeck.pop();if(c.cost<=state.maxMana&&state.enemyBoard.length<10){state.enemyBoard.push({...c,canAttack:false,justPlayed:true,uid:Math.random()});log(`Враг призвал: ${c.name}`);}else state.enemyDeck.unshift(c);}}
+function log(msg){document.getElementById('log').textContent=msg;}
+function cardHTML(c,isEnemy,inHand){let cls=['card'];if(isEnemy)cls.push('enemy');if(inHand&&c.cost>state.mana)cls.push('disabled');if(c.taunt)cls.push('taunt');if(!isEnemy&&!inHand){if(state.selectedAttacker===c)cls.push('selected-attacker');else if(c.canAttack)cls.push('can-attack-player');else cls.push('cant-attack');}if(isEnemy&&!inHand&&state.selectedAttacker)cls.push('targetable');let desc=c.desc;if(c.poison)desc='☠️ '+desc;return`<div class="${cls.join(' ')}" data-uid="${c.uid}"><div class="cost">${c.cost}</div><div class="name">${c.name}</div><div class="art">${c.art}</div><div class="desc">${desc}</div><div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div></div>`;}
+function render(){document.getElementById('enemyHp').textContent=Math.max(0,state.enemyHp);document.getElementById('playerHp').textContent=Math.max(0,state.playerHp);document.getElementById('playerArmor').textContent=state.playerArmor>0?`🛡${state.playerArmor}`:'';document.getElementById('mana').textContent=`${state.mana}/${state.maxMana}`;document.getElementById('turnNum').textContent=state.turn;document.getElementById('playerPortrait').textContent=state.playerHero?state.playerHero.icon:'🧙‍♀️';document.getElementById('enemyPortrait').textContent=state.enemyHero?state.enemyHero.icon:'👹';const enemyPortrait=document.getElementById('enemyPortrait');const enemyHasTaunt=state.enemyBoard.some(c=>c.taunt);enemyPortrait.classList.toggle('targetable',!!state.selectedAttacker&&!enemyHasTaunt);document.getElementById('enemyBoard').innerHTML=state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');document.getElementById('playerBoard').innerHTML=state.playerBoard.map(c=>cardHTML(c,false,false)).join('');document.getElementById('hand').innerHTML=state.hand.map(c=>cardHTML(c,false,true)).join('');let canEndTurn=state.playerTurn&&!state.gameOver;if(state.isTutorial&&state.tutorialStep<4)canEndTurn=false;document.getElementById('endTurn').disabled=!canEndTurn;document.getElementById('heroPowerBtn').disabled=!state.playerTurn||state.gameOver||state.heroPowerUsed||state.mana<2;document.querySelectorAll('#hand .card').forEach(el=>{el.onclick=()=>{if(!state.playerTurn||state.gameOver||actionLock)return;if(state.isTutorial&&state.tutorialStep!==2)return;const uid=+el.dataset.uid;const card=state.hand.find(c=>c.uid===uid);if(!card||card.cost>state.mana)return;if(state.playerBoard.length>=10){log('На столе максимум 10 существ!');return;}if(state.isPvP){actionLock=true;const idx=state.hand.indexOf(card);if(idx===-1){actionLock=false;return;}state.hand.splice(idx,1);state.mana-=card.cost;state.playerBoard.push({...card,canAttack:true,uid:Math.random()});log(`Ты призвал: ${card.name}`);sendAction({type:'playCard',cardId:card.id});render();actionLock=false;}else{const i=state.hand.indexOf(card);if(i===-1)return;actionLock=true;el.style.transform='scale(0.5) translateY(-50px)';el.style.opacity='0';playSound('play');setTimeout(()=>{actionLock=false;if(state.gameOver)return;const idx2=state.hand.indexOf(card);if(idx2===-1||card.cost>state.mana||state.playerBoard.length>=10){render();return;}state.hand.splice(idx2,1);state.mana-=card.cost;state.playerBoard.push({...card,canAttack:true,uid:Math.random()});log(`Ты призвал: ${card.name}`);render();},200);}};});document.querySelectorAll('#playerBoard .card').forEach(el=>{el.onclick=(e)=>{e.stopPropagation();if(!state.playerTurn||state.gameOver||actionLock)return;const uid=+el.dataset.uid;const card=state.playerBoard.find(c=>c.uid===uid);if(card&&card.canAttack){state.selectedAttacker=card;log(`Выбран ${card.name}. Выберите цель.`);render();}};});document.querySelectorAll('#enemyBoard .card').forEach(el=>{el.onclick=(e)=>{e.stopPropagation();if(!state.playerTurn||state.gameOver||!state.selectedAttacker||actionLock)return;const uid=+el.dataset.uid;const target=state.enemyBoard.find(c=>c.uid===uid);if(!target)return;let hasTaunt=state.enemyBoard.some(c=>c.taunt);if(hasTaunt&&!target.taunt){log('Сначала нужно атаковать существо с Провокацией!');return;}if(state.isPvP){const attacker=state.selectedAttacker;if(attacker.poison)target.hp-=999;else target.hp-=attacker.atk;if(target.poison)attacker.hp-=999;else attacker.hp-=target.atk;log(`${attacker.name} бьёт ${target.name}`);if(target.hp<=0)triggerDeath(target,state.playerBoard);if(attacker.hp<=0)triggerDeath(attacker,state.enemyBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);attacker.canAttack=false;state.selectedAttacker=null;sendAction({type:'attack',attackerUid:attacker.uid,targetUid:target.uid});render();}else{const attacker=state.selectedAttacker;actionLock=true;playSound('hit');const attackerEl=document.querySelector(`#playerBoard .card[data-uid="${attacker.uid}"]`);const targetEl=document.querySelector(`#enemyBoard .card[data-uid="${target.uid}"]`);if(attackerEl)attackerEl.style.transform='translateY(-30px) scale(1.1)';setTimeout(()=>{actionLock=false;if(state.gameOver)return;if(attackerEl)attackerEl.style.transform='';if(attacker.poison)target.hp-=999;else target.hp-=attacker.atk;if(target.poison)attacker.hp-=999;else attacker.hp-=target.atk;log(`${attacker.name} бьёт ${target.name}`);if(targetEl){targetEl.classList.add('damage-hit');setTimeout(()=>targetEl.classList.remove('damage-hit'),400);}if(target.hp<=0)triggerDeath(target,state.playerBoard);if(attacker.hp<=0)triggerDeath(attacker,state.enemyBoard);state.playerBoard=state.playerBoard.filter(c=>c.hp>0);state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);attacker.canAttack=false;state.selectedAttacker=null;render();},200);}};});enemyPortrait.onclick=(e)=>{e.stopPropagation();if(!state.playerTurn||state.gameOver||!state.selectedAttacker||actionLock)return;let hasTaunt=state.enemyBoard.some(c=>c.taunt);if(hasTaunt){log('Нельзя атаковать героя, пока на столе есть Провокация!');return;}if(state.isPvP){const attacker=state.selectedAttacker;state.enemyHp-=attacker.atk;log(`${attacker.name} бьёт героя напрямую!`);attacker.canAttack=false;state.selectedAttacker=null;sendAction({type:'attackHero',attackerUid:attacker.uid});if(state.enemyHp<=0)endGame(true);render();}else{const attacker=state.selectedAttacker;actionLock=true;playSound('hit');const attackerEl=document.querySelector(`#playerBoard .card[data-uid="${attacker.uid}"]`);if(attackerEl)attackerEl.style.transform='translateY(-30px) scale(1.1)';enemyPortrait.classList.add('damage-hit');setTimeout(()=>{actionLock=false;enemyPortrait.classList.remove('damage-hit');if(state.gameOver)return;if(attackerEl)attackerEl.style.transform='';state.enemyHp-=attacker.atk;log(`${attacker.name} бьёт героя напрямую!`);attacker.canAttack=false;state.selectedAttacker=null;if(state.enemyHp<=0)endGame(true);render();},200);}};document.body.onclick=()=>{if(state.selectedAttacker&&!actionLock){state.selectedAttacker=null;render();}};}
+function useHeroPower(){if(!state.playerTurn||state.gameOver||actionLock||state.heroPowerUsed||state.mana<2||!state.playerHero)return;const p=state.playerHero;if(p.power==='buff'&&state.playerBoard.length===0){log('Нет существа для усиления!');return;}if(p.power==='summon'&&state.playerBoard.length>=10){log('На столе нет места для скелета!');return;}state.mana-=2;state.heroPowerUsed=true;playSound('click');if(state.isPvP)sendAction({type:'heroPower'});if(p.power==='damage'){state.enemyHp-=p.val;log(`Способность: ${p.val} урона!`);}else if(p.power==='heal'){state.playerHp=Math.min(30,state.playerHp+p.val);log(`Способность: Лечение на ${p.val}!`);}else if(p.power==='armor'){state.playerArmor+=p.val;log(`Способность: +${p.val} брони!`);}else if(p.power==='buff'){state.playerBoard[0].atk+=p.val;log(`Способность: Бафф +${p.val} атаки!`);}else if(p.power==='summon'){state.playerBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',desc:'',taunt:false,death:null,uid:Math.random(),canAttack:false});log(`Способность: Призыв скелета!`);}if(state.enemyHp<=0)endGame(true);render();}
+function endTurn(){if(!state.playerTurn||state.gameOver)return;if(actionLock){setTimeout(endTurn,250);return;}if(state.isPvP){sendAction({type:'endTurn'});state.playerTurn=false;state.selectedAttacker=null;clearInterval(turnTimer);log('Ожидание хода противника...');render();return;}state.playerTurn=false;state.selectedAttacker=null;clearInterval(turnTimer);playSound('click');render();enemyTurnTimeout=setTimeout(()=>{enemyTurn();},600);}
+function enemyTurn(){if(state.gameOver)return;drawCard('enemy');if(!state.isTutorial){[...state.enemyBoard].forEach(c=>{if(c.canAttack===false||c.hp<=0)return;const alive=state.playerBoard.filter(t=>t.hp>0);if(alive.length>0){const t=alive.find(x=>x.taunt)||alive[0];if(c.poison)t.hp-=999;else t.hp-=c.atk;if(t.poison)c.hp-=999;else c.hp-=t.atk;if(t.hp<=0)triggerDeath(t,state.enemyBoard);if(c.hp<=0)triggerDeath(c,state.playerBoard);}else damagePlayer(c.atk);});state.playerBoard=state.playerBoard.filter(t=>t.hp>0);}state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);if(state.playerHp<=0)endGame(false);state.turn++;state.maxMana=Math.min(10,state.maxMana+1);state.mana=state.maxMana;state.playerTurn=true;state.heroPowerUsed=false;state.playerBoard.forEach(c=>c.canAttack=true);state.enemyBoard.forEach(c=>c.canAttack=true);if(!state.isTutorial)drawCard('player');if(state.gameOver)return;let msg='Твой ход. Тени ждут.';if(state.turn===2&&state.enemyHero&&state.enemyHero.power==='damage'){damagePlayer(2);msg='Враг использует способность! Твой ход.';if(state.playerHp<=0)endGame(false);}log(msg);render();startTimer();}
+function endGame(win){state.gameOver=true;state.playerTurn=false;state.selectedAttacker=null;actionLock=false;clearInterval(turnTimer);clearTimeout(enemyTurnTimeout);render();document.getElementById('endScreen').classList.remove('hidden');document.getElementById('endText').textContent=win?'Ты победил.':'Ты пал.';document.getElementById('endTurn').disabled=true;}
+function showScreen(screenId){['mainMenu','game','deckBuilderScreen','shopScreen','matchmakingScreen'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(screenId).classList.remove('hidden');if(screenId==='game'){document.getElementById('bgMenu').style.opacity='0';document.getElementById('fogMenu').style.opacity='0';document.getElementById('statueLeft').style.opacity='0';document.getElementById('statueRight').style.opacity='0';document.getElementById('bgGame').style.opacity='1';playBGM('battle');}else{document.getElementById('bgMenu').style.opacity='1';document.getElementById('fogMenu').style.opacity='1';document.getElementById('statueLeft').style.opacity='1';document.getElementById('statueRight').style.opacity='1';document.getElementById('bgGame').style.opacity='0';playBGM('menu');}}
+function renderMenu(){document.getElementById('heroShowcase').innerHTML=Object.keys(HEROES).map(k=>`<div class="hero-slot" onclick="selectHero('${k}')" id="slot-${k}"><div class="hero-slot-portrait">${HEROES[k].icon}</div><div class="hero-name">${HEROES[k].name}</div><div class="hero-desc">${HEROES[k].desc}</div><button class="hero-play-btn" onclick="startGame(false,menuMode,'${k}');event.stopPropagation();">Играть</button><button class="hero-deck-btn" onclick="openDeckBuilder('${k}');event.stopPropagation();">Колода</button></div>`).join('');}
+function selectHero(heroId){playSound('click');document.querySelectorAll('.hero-slot').forEach(el=>el.classList.remove('selected'));const slot=document.getElementById('slot-'+heroId);if(slot)slot.classList.add('selected');}
+function setMenuMode(mode){playSound('click');menuMode=mode;document.getElementById('btn-pve').classList.toggle('active',mode==='pve');document.getElementById('btn-pvp').classList.toggle('active',mode==='pvp');}
+function startTimer(){clearInterval(turnTimer);timeLeft=20;document.getElementById('timerText').textContent=timeLeft;if(!state.playerTurn||state.isTutorial||state.gameOver)return;document.getElementById('timerBar').style.transition='none';document.getElementById('timerBar').style.transform='scaleX(1)';setTimeout(()=>{document.getElementById('timerBar').style.transition='transform 1s linear';},50);turnTimer=setInterval(()=>{timeLeft--;document.getElementById('timerText').textContent=timeLeft;document.getElementById('timerBar').style.transform=`scaleX(${timeLeft/20})`;if(timeLeft<=0){clearInterval(turnTimer);endTurn();}},1000);}
+function startGame(isTutorial,mode,heroId){playSound('click');clearInterval(turnTimer);clearTimeout(enemyTurnTimeout);clearTimeout(tutorialEndTimeout);actionLock=false;if(mode==='pvp'&&!isTutorial){state.playerHero=heroId;showScreen('matchmakingScreen');connectWebSocket();return;}const heroKeys=Object.keys(HEROES);const enemyHeroId=heroKeys[Math.floor(Math.random()*heroKeys.length)];state={playerHp:30,enemyHp:30,mana:2,maxMana:2,playerArmor:0,playerBoard:[],enemyBoard:[],hand:[],deck:[],enemyDeck:[],turn:1,playerTurn:true,isTutorial:isTutorial,tutorialStep:0,mode:mode,playerHero:HEROES[heroId],enemyHero:HEROES[enemyHeroId],heroPowerUsed:false,selectedAttacker:null,gameOver:false,isPvP:false};state.deck=makeDeck(heroId);shuffle(state.deck);state.enemyDeck=makeDeck(enemyHeroId);shuffle(state.enemyDeck);for(let i=0;i<4;i++)drawCard('player');showScreen('game');document.getElementById('endScreen').classList.add('hidden');render();log(`Герой: ${state.playerHero.name} против ${state.enemyHero.name}.`);startTimer();if(isTutorial)showTutorialStep(1);}
+function backToMenu(){playSound('click');state.gameOver=true;state.playerTurn=false;state.selectedAttacker=null;actionLock=false;clearInterval(turnTimer);clearTimeout(enemyTurnTimeout);clearTimeout(tutorialEndTimeout);if(ws){ws.close();ws=null;}document.getElementById('tutorialOverlay').classList.add('hidden');document.querySelectorAll('.tutorial-tooltip').forEach(t=>t.remove());showScreen('mainMenu');}
+function cancelMatchmaking(){if(ws){ws.close();ws=null;}showScreen('mainMenu');}
+function finishTutorialTurn(){document.getElementById('tutorialOverlay').classList.add('hidden');endTurn();tutorialEndTimeout=setTimeout(()=>showTutorialStep(5),1000);}
+function showTutorialStep(step){if(state.gameOver)return;state.tutorialStep=step;const overlay=document.getElementById('tutorialOverlay');const box=overlay.querySelector('.tutorial-box');if(step===5){overlay.classList.add('hidden');state.isTutorial=false;log('Обучение завершено. Удачи в бою!');render();startTimer();return;}if(step===1||step===2||step===4){overlay.classList.remove('hidden');if(step===1)box.innerHTML=`<h2>Мана и Карты</h2><p>Синие цифры — стоимость карты. У тебя есть <b>2 маны</b>. Выкладывай только то, на что хватает.</p><button class="btn" onclick="showTutorialStep(2)">Понятно</button>`;else if(step===2){box.innerHTML=`<h2>Твой ход</h2><p>Выложи карту с желтой подсветкой.</p><button class="btn" onclick="document.getElementById('tutorialOverlay').classList.add('hidden'); render();">Скрыть</button>`;render();}else if(step===4)box.innerHTML=`<h2>Конец хода</h2><p>Нажми кнопку внизу.</p><button class="btn" onclick="finishTutorialTurn()">Завершить</button>`;}else if(step===3){overlay.classList.add('hidden');render();}}
+let currentEditingHero=null,tempDeck=[];
+function openDeckBuilder(heroId){playSound('click');currentEditingHero=heroId;document.getElementById('currentHeroName').textContent=HEROES[heroId].name;if(heroCustomDecks[heroId]&&heroCustomDecks[heroId].length>0)tempDeck=[...heroCustomDecks[heroId]];else tempDeck=[...HEROES[heroId].cards];showScreen('deckBuilderScreen');renderDeckBuilder();}
+function renderDeckBuilder(){const list=document.getElementById('deckList');document.getElementById('deckCount').textContent=tempDeck.length;const allowedCards=CARD_POOL.filter(c=>HEROES[currentEditingHero].cards.includes(c.id));list.innerHTML=allowedCards.map(c=>{const count=tempDeck.filter(id=>id===c.id).length;return`<div class="deck-card-selector"><div class="card" style="transform:scale(0.8);margin-bottom:-15px;cursor:default;animation:none;"><div class="cost">${c.cost}</div><div class="name">${c.name}</div><div class="art">${c.art}</div><div class="stats"><span class="atk">⚔${c.atk}</span><span class="hp">❤${c.hp}</span></div></div><div style="display:flex;gap:5px;align-items:center;margin-top:10px;"><button class="btn" onclick="removeCardFromDeck('${c.id}')">-</button><span style="font-size:14px;font-weight:bold;color:#ffd76b;width:15px;text-align:center;">${count}</span><button class="btn" onclick="addCardToDeck('${c.id}')">+</button></div></div>`;}).join('');}
+function addCardToDeck(id){if(tempDeck.length>=40)return alert('Максимум 40!');if(tempDeck.filter(x=>x===id).length>=3)return alert('Максимум 3 копии!');tempDeck.push(id);renderDeckBuilder();}
+function removeCardFromDeck(id){const idx=tempDeck.indexOf(id);if(idx!==-1){tempDeck.splice(idx,1);renderDeckBuilder();}}
+function saveDeck(){if(tempDeck.length<10)return alert('Минимум 10 карт!');heroCustomDecks[currentEditingHero]=[...tempDeck];localStorage.setItem('shadowHeroDecks',JSON.stringify(heroCustomDecks));alert('Колода сохранена!');showScreen('mainMenu');}
+document.getElementById('fullscreenBtn').onclick=function(){if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen();};
+document.getElementById('endTurn').onclick=endTurn;
+initAudio();renderMenu();
 </script>
 </body>
 </html>
