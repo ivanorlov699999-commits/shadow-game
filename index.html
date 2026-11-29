@@ -275,6 +275,7 @@
     <div class="menu-footer-btns">
       <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);" onclick="startGame(true,'pve','shade')">Обучение</button>
       <button class="btn" style="background:linear-gradient(160deg,#9a7a2a,#6a4a0a);" onclick="showShop()">Магазин</button>
+      <button class="btn" style="background:linear-gradient(160deg,#2a7a4a,#0a4a2a);" onclick="showAchievements()">Достижения</button>
       <button class="btn" style="background:linear-gradient(160deg,#4a5a6a,#2a3a4a);" id="fullscreenBtn">Весь экран</button>
     </div>
   </div>
@@ -328,6 +329,14 @@
     <h2 style="color:#b89aff; margin-bottom:15px;">Лавка Теней</h2>
     <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #2a1f3d;"><span>Сундук Теней</span><span style="color:#ffd76b;">100 💎</span></div>
     <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #2a1f3d;"><span>Проклятый аватар</span><span style="color:#ffd76b;">250 💎</span></div>
+    <button class="btn" onclick="showScreen('mainMenu')" style="margin-top:20px;">Назад</button>
+  </div>
+</div>
+<!-- ДОСТИЖЕНИЯ -->
+<div class="main-container hidden" id="achievementScreen">
+  <div style="background:rgba(20,15,30,0.95); padding:20px; border-radius:12px; border:1px solid #3a2a5a; text-align:center; width:90%; max-width:600px; max-height:80vh; overflow-y:auto;">
+    <h2 style="color:#b89aff; margin-bottom:15px;">Достижения</h2>
+    <div id="achievementList"></div>
     <button class="btn" onclick="showScreen('mainMenu')" style="margin-top:20px;">Назад</button>
   </div>
 </div>
@@ -493,14 +502,14 @@ function startPvPGame(firstTurn,deck,opponentDeck){
     state.playerHp=30; state.enemyHp=30; state.playerArmor=0; state.playerBoard=[]; state.enemyBoard=[];
     state.hand=deck.slice(0,4); state.deck=deck.slice(4); state.enemyDeck=opponentDeck;
  actionHistory=[];
+    // сброс матчевой статистики
+    stats.matchDamageDealt=0; stats.matchDamageReceived=0; stats.matchHealed=0; stats.matchArmorGained=0;
+    stats.matchSummons=0; stats.matchKills=0; stats.matchKillsThisTurn=0; stats.maxKillsInOneTurn=0;
+    stats.matchStartHp=state.playerHp; stats.matchStartBoardCount=state.playerBoard.length; stats.matchLostAny=false;
     state.heroPowerUsed=false; state.selectedAttacker=null; state.gameOver=false; actionLock=false;
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
     log('Игра началась! Ход '+(firstTurn?'твой':'противника'));
     if(state.playerTurn)startTimer();
-      // сброс матчевой статистики
-    stats.matchDamageDealt=0; stats.matchDamageReceived=0; stats.matchHealed=0; stats.matchArmorGained=0;
-    stats.matchSummons=0; stats.matchKills=0; stats.matchKillsThisTurn=0; stats.maxKillsInOneTurn=0;
-    stats.matchStartHp=state.playerHp; stats.matchLostAny=false;
 }
 function applyOpponentAction(action){
     if(state.gameOver)return;
@@ -629,6 +638,7 @@ function render(){
             // Болезнь призыва (canAttack=false)
             state.playerBoard.push({...card,canAttack:false,uid:Math.random()});
             log(`Ты призвал: ${card.name}`);
+            stats.matchSummons++; stats.totalSummons++;
             
             if(state.isPvP) sendAction({type:'playCard',cardId:card.id});
             if(state.isTutorial&&state.tutorialStep===2){state.tutorialStep=3;showTutorialStep(3);}
@@ -659,6 +669,10 @@ function render(){
             target.hp-=dmg; attacker.hp-=dmg2;
             log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);
             showDamageAnimation('enemyBoard',target.uid,dmg,true); showDamageAnimation('playerBoard',attacker.uid,dmg2,true);
+            stats.matchDamageDealt += dmg; stats.totalDamageDealt += dmg;
+            stats.matchDamageReceived += dmg2; stats.totalDamageReceived += dmg2;
+            if(target.hp<=0) { stats.matchKills++; stats.totalKills++; }
+            if(attacker.hp<=0) { stats.matchKills++; stats.totalKills++; }
             
             if(target.hp<=0)triggerDeath(target,state.playerBoard);
             if(attacker.hp<=0)triggerDeath(attacker,state.enemyBoard);
@@ -680,6 +694,7 @@ function render(){
         state.enemyHp-=dmg;
         log(`${attacker.name} атакует героя на ${dmg} урона!`);
         showHeroDamageAnimation(false,dmg);
+        stats.matchDamageDealt += dmg; stats.totalDamageDealt += dmg;
         attacker.canAttack=false; state.selectedAttacker=null;
         if(state.isPvP)sendAction({type:'attackHero',attackerUid:attacker.uid});
         if(state.enemyHp<=0)endGame(true);
@@ -821,7 +836,7 @@ function endGame(w){
     document.getElementById('endTurn').disabled=true;
 }
 function showScreen(id){
-    ['mainMenu','game','matchmakingScreen','shopScreen','deckBuilderScreen'].forEach(i=>document.getElementById(i).classList.add('hidden'));
+    ['mainMenu','game','matchmakingScreen','shopScreen','deckBuilderScreen','achievementScreen'].forEach(i=>document.getElementById(i).classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
     if(id==='game'){document.getElementById('bgMenu').style.opacity='0';document.getElementById('fogMenu').style.opacity='0';document.getElementById('statueLeft').style.opacity='0';document.getElementById('statueRight').style.opacity='0';document.getElementById('bgGame').style.opacity='1';}
     else{document.getElementById('bgMenu').style.opacity='1';document.getElementById('fogMenu').style.opacity='1';document.getElementById('statueLeft').style.opacity='1';document.getElementById('statueRight').style.opacity='1';document.getElementById('bgGame').style.opacity='0';}
@@ -880,6 +895,23 @@ function backToMenu(){
 }
 function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu'); }
 function showShop(){ showScreen('shopScreen'); }
+function showAchievements() {
+  showScreen('achievementScreen');
+  renderAchievements();
+}
+function renderAchievements() {
+  const list = document.getElementById('achievementList');
+  list.innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = unlockedAchievements.includes(a.id);
+    return `<div style="display:flex;align-items:center;padding:8px;margin:5px 0;background:${unlocked?'rgba(0,200,0,0.1)':'rgba(0,0,0,0.3)'};border-radius:8px;border:1px solid ${unlocked?'#00cc00':'#333'};">
+      <span style="font-size:30px;margin-right:10px;">${unlocked?a.icon:'🔒'}</span>
+      <div style="text-align:left;">
+        <div style="font-weight:bold;color:${unlocked?'#b89aff':'#666'};">${a.name}</div>
+        <div style="font-size:11px;color:#8a7aa0;">${a.desc}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
 // КОНСТРУКТОР КОЛОД
 let currentEditingHero=null, tempDeck=[];
 function openDeckBuilder(heroId){
