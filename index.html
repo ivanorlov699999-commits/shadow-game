@@ -392,6 +392,7 @@ function handleServerMessage(data){
         case'match_found': state.isPvP=true; state.myId=data.playerId; state.playerHero=HEROES[data.heroId]; state.enemyHero=HEROES[data.opponentHeroId]; startPvPGame(data.firstTurn,data.deck,data.opponentDeck); break;
         case'action': applyOpponentAction(data.action); break;
         case'game_over': endGame(data.winner===state.myId); break;
+        case'chat': addChatMessage('Соперник', data.text); break;
         case'error': alert(data.message); backToMenu(); break;
     }
 }
@@ -752,6 +753,26 @@ function showTutorialStep(step){
 }
 document.getElementById('fullscreenBtn').onclick=function(){ if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen(); };
 document.getElementById('endTurn').onclick=endTurn;
+ // Чат
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+const chatMessages = document.getElementById('chatMessages');
+
+function addChatMessage(sender, text) {
+    const div = document.createElement('div');
+    div.textContent = sender + ': ' + text;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+chatSend.onclick = function() {
+    const text = chatInput.value.trim();
+    if (!text || !state.isPvP || !ws || ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ type: 'chat', text: text }));
+    addChatMessage('Вы', text);
+    chatInput.value = '';
+};
+chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
 initAudio(); renderMenu();
 </script>
 </body>
