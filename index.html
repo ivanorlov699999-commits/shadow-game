@@ -530,6 +530,8 @@ function startPvPGame(firstTurn,deck,opponentDeck){
 }
 function applyOpponentAction(action){
     if(state.gameOver)return;
+     console.log('ACTION TYPE:', action.type);
+    console.log('CURRENT PLAYER HP:', state.playerHp, 'ENEMY HP:', state.enemyHp);
     console.log('applyOpponentAction called with action:', action);
     console.log('enemyBoard before:', JSON.stringify(state.enemyBoard));
     switch(action.type){
