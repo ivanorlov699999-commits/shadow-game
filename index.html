@@ -365,6 +365,21 @@
 let audioCtx=null, isSoundOn=true, masterGainNode=null;
 let musicTimer=null, isMusicPlaying=false, musicType='menu'; // menu/battle
 let menuMelody=[], battleMelody=[];
+    menuMelody = [
+    { note: 523.25, dur: 0.25 }, { note: 659.25, dur: 0.25 }, { note: 783.99, dur: 0.25 },
+    { note: 659.25, dur: 0.25 }, { note: 523.25, dur: 0.25 }, { note: 587.33, dur: 0.25 },
+    { note: 739.99, dur: 0.25 }, { note: 880.00, dur: 0.25 },
+    { note: 659.25, dur: 0.25 }, { note: 523.25, dur: 0.25 }, { note: 587.33, dur: 0.5 },
+    { note: 554.37, dur: 0.25 }, { note: 622.25, dur: 0.25 }, { note: 831.58, dur: 0.5 }
+];
+battleMelody = [
+    { note: 523.25, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
+    { note: 659.25, dur: 0.2 }, { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.2 },
+    { note: 739.99, dur: 0.2 }, { note: 880.00, dur: 0.2 },
+    { note: 523.25, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
+    { note: 659.25, dur: 0.2 }, { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.4 },
+    { note: 554.37, dur: 0.2 }, { note: 622.25, dur: 0.2 }, { note: 831.58, dur: 0.4 }
+];
 function initAudio(){
     if(audioCtx)return;
     audioCtx=new(window.AudioContext||window.webkitAudioContext)();
@@ -570,6 +585,7 @@ function startPvPGame(firstTurn,deck,opponentDeck){
     stats.matchStartHp=state.playerHp; stats.matchStartBoardCount=state.playerBoard.length; stats.matchLostAny=false;
     state.heroPowerUsed=false; state.selectedAttacker=null; state.gameOver=false; actionLock=false;
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
+    switchMusic('battle');
     log('Игра началась! Ход '+(firstTurn?'твой':'противника'));
     if(state.playerTurn)startTimer();
 }
@@ -1010,6 +1026,7 @@ function startGame(t,m,h){
     stats.matchSummons=0; stats.matchKills=0; stats.matchKillsThisTurn=0; stats.maxKillsInOneTurn=0;
     stats.matchStartHp=state.playerHp; stats.matchLostAny=false;
     showScreen('game'); document.getElementById('endScreen').classList.add('hidden'); render();
+    switchMusic('battle');
     log(`${HEROES[h].name} против ${HEROES[eid].name}.`); startTimer();
     if(t) showTutorialStep(1);
 }
@@ -1027,7 +1044,7 @@ function backToMenu(){
     updateRatingDisplay();
     showScreen('mainMenu');
 }
-function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu'); }
+function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu');switchMusic('menu'); }
 function showShop(){ showScreen('shopScreen'); }
 function showAchievements() {
   showScreen('achievementScreen');
