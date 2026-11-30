@@ -100,7 +100,6 @@
     0% { transform: scale(1) translateY(0); opacity: 0.8; }
     100% { transform: scale(1.1) translateY(-5px); opacity: 1; }
 }
-}
   @keyframes fogMove { 0% { transform: translate(0,0); } 100% { transform: translate(5%,10%); } }
   .game-bg {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
@@ -312,7 +311,7 @@
     right: -100000px !important;
     transform: none !important;
 }
-      .timer-dots {
+.timer-dots {
     display: inline-flex;
     gap: 2px;
     margin-left: 8px;
@@ -328,7 +327,7 @@
 .timer-dot.dim {
     opacity: 0.15;
     box-shadow: none;
-}
+}      
 </style>
 <base target="_blank">
 </head>
@@ -387,15 +386,13 @@
 <!-- ИГРОВОЕ ПОЛЕ -->
 <div class="main-container hidden" id="game">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
-    <div style="display:flex;"><div>Враг: <span class="hp"><span style="color:red;">♥</span> <span id="enemyHp">30</span></span></div></div>
-    <div>Ход: <span id="turnNum">1</span> <div class="timer-dots" id="timerDots"></div></div>
-    <div style="display:flex;"><div>Ты: <span class="hp"><span style="color:red;">♥</span> <span id="playerHp">30</span></span> <span class="armor" id="playerArmor"></span> | <span class="mana" id="mana">2/2</span></div></div>
-  </div>
+    <div class="hud" id="hud"><div>Ход: <span id="turnNum">1</span> <div class="timer-dots" id="timerDots"></div></div></div>
   <div class="portrait-area">
     <div class="hero-portrait enemy" id="enemyPortrait">👹</div>
     <div class="hero-stats">
         <div class="hp-row"><span style="color:red;">♥</span> <span id="enemyHp">30</span></div>
     </div>
+</div> 
   <div class="board">
     <div class="row enemy-row" id="enemyBoard"></div>
     <div class="row player-row" id="playerBoard"></div>
