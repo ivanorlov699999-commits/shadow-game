@@ -369,7 +369,7 @@ let delayNode = null;      // узел задержки
 let feedbackGain = null;   // узел обратной связи
 let wetGain = null;        // узел громкости эха
  menuMelody = [
-    // Основная тема (быстро, 8‑бит)
+    // Спокойная мелодия меню
     { note: 261.63, dur: 0.15 }, { note: 293.66, dur: 0.15 }, { note: 329.63, dur: 0.15 },
     { note: 349.23, dur: 0.15 }, { note: 392.00, dur: 0.15 }, { note: 349.23, dur: 0.15 },
     { note: 329.63, dur: 0.15 }, { note: 293.66, dur: 0.15 },
@@ -388,8 +388,9 @@ let wetGain = null;        // узел громкости эха
     { note: 329.63, dur: 0.15 }, { note: 293.66, dur: 0.15 },
     { note: 261.63, dur: 0.15 }, { note: 261.63, dur: 0.3 }
 ];
+
 battleMelody = [
-    // Вступление – резкие аккорды
+    // Напряжённая боевая тема
     { note: 392.00, dur: 0.25 }, { note: 466.16, dur: 0.25 }, { note: 523.25, dur: 0.25 },
     { note: 466.16, dur: 0.15 }, { note: 392.00, dur: 0.15 }, { note: 349.23, dur: 0.15 },
     // Низкий бас с нарастанием
@@ -477,6 +478,7 @@ function switchMusic(type) {
     musicType = type;
     isMusicPlaying = true;
     const melody = (type === 'menu') ? menuMelody : battleMelody;
+    console.log('Music type:', type, 'First note:', melody[0]);
     if (!melody || melody.length === 0) return;
     let index = 0;
     const interval = (type === 'menu') ? 200 : 130;          // ← изменено
