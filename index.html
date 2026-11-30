@@ -478,7 +478,7 @@ function switchMusic(type) {
     musicType = type;
     isMusicPlaying = true;
     const melody = (type === 'menu') ? menuMelody : battleMelody;
-    console.log('Music type:', type, 'First note:', melody[0]);
+    console.log('Music type:', type, 'First note freq:', melody[0].note, 'dur:', melody[0].dur);
     if (!melody || melody.length === 0) return;
     let index = 0;
     const interval = (type === 'menu') ? 200 : 130;          // ← изменено
