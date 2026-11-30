@@ -536,12 +536,12 @@ function applyOpponentAction(action){
     console.log('enemyBoard before:', JSON.stringify(state.enemyBoard));
     switch(action.type){
         case'playCard':{
-            const card={...CARD_POOL.find(c=>c.id===action.cardId)}; card.uid=Math.random(); card.canAttack=false;
+            const card={...CARD_POOL.find(c=>c.id===action.cardId)}; card.uid=0; card.canAttack=false;
             state.enemyBoard.push(card); log(`Противник призвал: ${card.name}`); break;
         }
         case'attack':{
-            const attacker=state.enemyBoard.find(c=>c.uid===action.attackerUid);
-            const target=state.playerBoard.find(c=>c.uid===action.targetUid);
+            const attacker=state.enemyBoard[action.attackerUid];
+            const target=state.playerBoard[action.targetUid];
             if(attacker&&target){
                 const dmg=attacker.poison?999:attacker.atk; const dmg2=target.poison?999:target.atk;
                 target.hp-=dmg; attacker.hp-=dmg2;
@@ -554,7 +554,7 @@ function applyOpponentAction(action){
             } break;
         }
         case'attackHero':{
-            const atk=state.enemyBoard.find(c=>c.uid===action.attackerUid);
+            const atk=state.enemyBoard[action.attackerUid];
             if(atk){ 
                 const dmg=atk.atk; 
                 damagePlayer(dmg);
@@ -727,7 +727,7 @@ function render(){
             state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);
             
             attacker.canAttack=false; state.selectedAttacker=null;
-            if(state.isPvP)sendAction({type:'attack',attackerUid:attacker.uid,targetUid:target.uid});
+            if(state.isPvP)sendAction({type:'attack',attackerUid:state.playerBoard.indexOf(attacker),targetUid:state.enemyBoard.indexOf(target)});
             if(state.isTutorial&&state.tutorialStep===3){state.tutorialStep=4;showTutorialStep(4);}
             render();
         };
@@ -744,7 +744,7 @@ function render(){
         showHeroDamageAnimation(false,dmg);
         stats.matchDamageDealt += dmg; stats.totalDamageDealt += dmg;
         attacker.canAttack=false; state.selectedAttacker=null;
-        if(state.isPvP)sendAction({type:'attackHero',attackerUid:attacker.uid});
+        if(state.isPvP)sendAction({type:'attackHero',attackerUid:state.playerBoard.indexOf(attacker)});
         if(state.enemyHp<=0)endGame(true);
         checkAchievements();
         if(state.isTutorial&&state.tutorialStep===3){state.tutorialStep=4;showTutorialStep(4);}
