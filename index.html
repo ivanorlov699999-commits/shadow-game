@@ -262,6 +262,20 @@
     .statue-container {
       display: none;
     }
+      /* Левая статуя – пламя влево */
+.statue-container.left .statue-torch::after,
+.statue-container.left .statue-torch::before {
+    left: 50%;
+    transform: translateX(calc(-50% - 10px)); /* минус – сдвиг влево */
+}
+
+/* Правая статуя – пламя вправо */
+.statue-container.right .statue-torch::after,
+.statue-container.right .statue-torch::before {
+    left: auto;
+    right: 50%;
+    transform: translateX(calc(50% + 10px)); /* плюс – сдвиг вправо */
+}
 </style>
 <base target="_blank">
 </head>
