@@ -123,14 +123,34 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: -1;
-    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 100, 255, 0.3) 60%, rgba(0, 50, 200, 0.1) 80%, transparent 100%);
+    z-index: 0;  /* ← меняем z-index */
+    background: transparent;
+    box-shadow: 
+        inset 0 0 50px rgba(0, 100, 255, 0.3),
+        inset 0 0 100px rgba(0, 50, 200, 0.2),
+        0 0 30px rgba(0, 100, 255, 0.3),
+        0 0 60px rgba(0, 50, 200, 0.2);
+    border-radius: 50%;
     animation: fireGlow 2s infinite alternate ease-in-out;
 }
+
 @keyframes fireGlow {
-    0% { opacity: 0.6; transform: scale(1); }
-    100% { opacity: 1; transform: scale(1.05); }
-}
+    0% {
+        box-shadow: 
+            inset 0 0 50px rgba(0, 100, 255, 0.3),
+            inset 0 0 100px rgba(0, 50, 200, 0.2),
+            0 0 30px rgba(0, 100, 255, 0.3),
+            0 0 60px rgba(0, 50, 200, 0.2);
+        opacity: 0.7;
+    }
+    100% {
+        box-shadow: 
+            inset 0 0 80px rgba(0, 100, 255, 0.5),
+            inset 0 0 150px rgba(0, 50, 200, 0.3),
+            0 0 50px rgba(0, 100, 255, 0.5),
+            0 0 100px rgba(0, 50, 200, 0.3);
+        opacity: 1;
+ }
   .main-container {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     width: 100%; max-width: 1200px; margin: 0 auto; padding: 5px; position: relative; z-index: 1;
@@ -328,39 +348,6 @@
     opacity: 0.15;
     box-shadow: none;
 } 
-.circular-fire {
-  position: relative;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: linear-gradient(to right, #FF6347, #FD6C6C, #FFED5C); /* Основной цвет пламени */
-  animation: flame-animation 2s infinite;
-}
-
-.circular-fire::before,
-.circular-fire::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: linear-gradient(to right, #FFED73, #FFBB78, #FF8E73); /* Цвета пламени */
-  transform: skew(-20deg); /* Наклон для имитации формы пламени */
-  animation-delay: calc(-1s + 0.1s * (random() / 10)); /* Случайная задержка для естественности */
-}
-
-@keyframes flame-animation {
-  0% {
-    transform: translate(-50%, -50%) scale(1);
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.2);
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(1);
-  }
 </style>
 <base target="_blank">
 </head>
