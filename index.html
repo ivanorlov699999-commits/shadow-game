@@ -870,7 +870,7 @@ function endGame(w){
     } else {
       stats.totalLosses++;
       stats.currentWinStreak = 0;
-      rating -= 5;
+      rating -= 20;
       if (rating < 0) rating = 0;
     }
     stats.gamesPlayed++;
@@ -940,6 +940,11 @@ function startGame(t,m,h){
 }
 function backToMenu(){
     saveStats();
+    if (!state.gameOver) {
+        rating -= 20;
+        if (rating < 0) rating = 0;
+        saveRating();
+    }
     if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:state.myId===1?2:1}));
     state.gameOver=true; clearInterval(turnTimer); clearTimeout(enemyTurnTimeout);
     if(ws){ws.close();ws=null;} showScreen('mainMenu');
