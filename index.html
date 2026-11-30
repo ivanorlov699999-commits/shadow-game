@@ -266,6 +266,9 @@
 <div class="main-container" id="mainMenu">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
   <div class="hs-menu">
+  <div style="margin-top:5px; text-align:center; color:#ffd76b; font-size:14px;">
+        Рейтинг: <span id="ratingDisplay">1000</span>
+    </div>
     <div class="mode-switch">
       <div class="mode-btn active" id="btn-pve" onclick="setMenuMode('pve')">Против Бота</div>
       <div class="mode-btn" id="btn-pvp" onclick="setMenuMode('pvp')">Сетевая Игра</div>
@@ -459,6 +462,16 @@ function loadStats() {
 function saveStats() { localStorage.setItem('shadowStats', JSON.stringify(stats)); }
 loadStats();
  let actionHistory = [];
+// ========== РЕЙТИНГ ==========
+let rating = 1000;
+function loadRating() {
+    const saved = localStorage.getItem('shadowRating');
+    if (saved) rating = parseInt(saved, 10);
+}
+function saveRating() {
+    localStorage.setItem('shadowRating', rating.toString());
+}
+loadRating();
 function addHistory(msg) {
     actionHistory.unshift(msg);
     if (actionHistory.length > 20) actionHistory.pop();
@@ -851,9 +864,14 @@ function endGame(w){
       if (state.playerHp === 1) unlock('win_with_1hp');
       if (state.matchDamageReceived === 0) unlock('win_no_damage');
       if (!state.matchLostAny) unlock('win_no_losses');
+    // Рейтинг
+      rating += 10;
+      if (rating > 9999) rating = 9999; // необязательно, защита от переполнения
     } else {
       stats.totalLosses++;
       stats.currentWinStreak = 0;
+      rating -= 5;
+      if (rating < 0) rating = 0;
     }
     stats.gamesPlayed++;
     saveStats();
@@ -864,6 +882,7 @@ function endGame(w){
     clearInterval(turnTimer); clearTimeout(enemyTurnTimeout); render();
     document.getElementById('endScreen').classList.remove('hidden'); document.getElementById('endText').textContent=w?'Ты победил.':'Ты пал.';
     document.getElementById('endTurn').disabled=true;
+    saveRating();
 }
 function showScreen(id){
     ['mainMenu','game','matchmakingScreen','shopScreen','deckBuilderScreen','achievementScreen'].forEach(i=>document.getElementById(i).classList.add('hidden'));
@@ -1008,6 +1027,7 @@ chatSend.onclick = function() {
     chatInput.value = '';
 };
 chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
+document.getElementById('ratingDisplay').textContent = rating;
 initAudio(); renderMenu();
  // Сворачивание/разворачивание истории
 function toggleHistory() {
