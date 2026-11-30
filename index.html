@@ -259,19 +259,19 @@
       -webkit-overflow-scrolling: touch;
       max-height: 100vh;
     }
-     /* Левая статуя – оба пламени влево */
+    /* Принудительный сдвиг пламени для обеих статуй */
 .statue-container.left .statue-torch::after,
 .statue-container.left .statue-torch::before {
-    left: 50%;
-    transform: translateX(calc(-50% - 25px)) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(calc(-50% - 30px)) !important;
 }
 
-/* Правая статуя – оба пламени вправо */
 .statue-container.right .statue-torch::after,
 .statue-container.right .statue-torch::before {
-    left: auto;
-    right: 50%;
-    transform: translateX(calc(50% + 25px)) !important;
+    left: auto !important;
+    right: 50% !important;
+    transform: translateX(calc(50% + 30px)) !important;
 }
 </style>
 <base target="_blank">
