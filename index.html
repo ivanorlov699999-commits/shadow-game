@@ -237,6 +237,14 @@
     .statue-container {
       display: none;
     }
+/* ВРЕМЕННЫЙ СТИЛЬ ДЛЯ ДИАГНОСТИКИ - ПОКАЗАТЬ КАРТЫ СОПЕРНИКА */
+#enemyBoard .card {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    border: 3px solid red !important;
+    background-color: yellow !important; /* добавим яркий фон для верности */
+}
   }
 </style>
 <base target="_blank">
@@ -657,6 +665,8 @@ function render(){
             if(state.isPvP) sendAction({type:'playCard',cardId:card.id});
             if(state.isTutorial&&state.tutorialStep===2){state.tutorialStep=3;showTutorialStep(3);}
             render();
+    console.log('DEBUG render: enemyBoard HTML:', document.getElementById('enemyBoard').innerHTML.substring(0,200));
+    console.log('DEBUG render: playerBoard HTML:', document.getElementById('playerBoard').innerHTML.substring(0,200));
         };
     });
     document.querySelectorAll('#playerBoard .card').forEach(el=>{
