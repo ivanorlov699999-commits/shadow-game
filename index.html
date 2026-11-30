@@ -874,12 +874,11 @@ function endGame(w){
          rating += 20;
       }
     } else {
-      stats.totalLosses++;
-      stats.currentWinStreak = 0;
-      if (state.mode === 'pvp') {
+     if (state.mode === 'pvp') {
          rating -= 20;
          if (rating < 0) rating = 0;
       }
+    }  
     stats.gamesPlayed++;
     saveStats();
     checkAchievements();
