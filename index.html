@@ -259,19 +259,19 @@
       -webkit-overflow-scrolling: touch;
       max-height: 100vh;
     }
-    /* Принудительный сдвиг пламени для обеих статуй */
+   /* Сдвиг пламени – левая статуя влево, правая вправо */
 .statue-container.left .statue-torch::after,
 .statue-container.left .statue-torch::before {
-    left: 50% !important;
+    left: -40px !important;
     right: auto !important;
-    transform: translateX(calc(-50% - 100px)) !important;
+    transform: none !important;
 }
 
 .statue-container.right .statue-torch::after,
 .statue-container.right .statue-torch::before {
     left: auto !important;
-    right: 50% !important;
-    transform: translateX(calc(50% + 100px)) !important;
+    right: -40px !important;
+    transform: none !important;
 }
 </style>
 <base target="_blank">
