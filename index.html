@@ -61,33 +61,31 @@
   .statue-torch { position: absolute; bottom: 0; width: 12px; height: 80px; background: #111; border-radius: 5px; }
   .statue-torch.left { left: -15px; }
   .statue-torch.right { right: -15px; }
-  .statue-torch::after {
+ .statue-torch::after {
     content: '';
     position: absolute;
-    top: -40px;              /* подняли выше */
+    bottom: 100%;               /* пламя растёт вверх от верха палки */
     left: 50%;
     transform: translateX(-50%);
-    width: 40px;             /* шире */
-    height: 55px;            /* выше */
+    width: 40px;
+    height: 55px;
     background: radial-gradient(ellipse at bottom, #ffdd44 0%, #ff6600 40%, transparent 70%);
     border-radius: 50% 50% 20% 20%;
-    animation: flicker 0.12s infinite alternate;  /* чуть медленнее */
+    animation: flicker 0.12s infinite alternate;
     box-shadow: 0 0 30px #ff8800, 0 0 60px #ff4400, 0 0 100px rgba(255, 68, 0, 0.5);
-    /* три слоя тени – более интенсивное свечение */
 }
-    .statue-torch::before {
+   .statue-torch::before {
     content: '';
     position: absolute;
-    top: -30px;              /* чуть ниже внешнего пламени */
+    bottom: calc(100% + 10px);  /* чуть выше внешнего */
     left: 50%;
     transform: translateX(-50%);
-    width: 20px;             /* уже */
-    height: 35px;            /* короче */
+    width: 20px;
+    height: 35px;
     background: radial-gradient(ellipse at bottom, #ffffff 0%, #ffdd44 50%, transparent 80%);
-    /* белый центр, жёлтые края */
     border-radius: 50% 50% 20% 20%;
-    animation: flicker 0.08s infinite alternate;  /* быстрее мигает */
-    z-index: 2;             /* поверх ::after */
+    animation: flicker 0.08s infinite alternate;
+    z-index: 2;
 }
  @keyframes flicker {
     0%   { transform: scale(1) translateY(0);    opacity: 0.9; }
