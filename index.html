@@ -262,19 +262,19 @@
     .statue-container {
       display: none;
     }
-      /* Левая статуя – пламя влево */
+     /* Левая статуя – оба пламени влево */
 .statue-container.left .statue-torch::after,
 .statue-container.left .statue-torch::before {
     left: 50%;
-    transform: translateX(calc(-50% - 10px)); /* минус – сдвиг влево */
+    transform: translateX(calc(-50% - 25px)) !important;
 }
 
-/* Правая статуя – пламя вправо */
+/* Правая статуя – оба пламени вправо */
 .statue-container.right .statue-torch::after,
 .statue-container.right .statue-torch::before {
     left: auto;
     right: 50%;
-    transform: translateX(calc(50% + 10px)); /* плюс – сдвиг вправо */
+    transform: translateX(calc(50% + 25px)) !important;
 }
 </style>
 <base target="_blank">
