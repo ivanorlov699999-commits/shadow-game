@@ -513,10 +513,13 @@ function startPvPGame(firstTurn,deck,opponentDeck){
 }
 function applyOpponentAction(action){
     if(state.gameOver)return;
+    console.log('applyOpponentAction called with action:', action);
+    console.log('enemyBoard before:', JSON.stringify(state.enemyBoard));
     switch(action.type){
          case'playCard':{
             const card={...CARD_POOL.find(c=>c.id===action.cardId)}; card.uid=Math.random(); card.canAttack=false;
             state.enemyBoard.push(card); log(`Противник призвал: ${card.name}`); render(); break;
+            console.log('enemyBoard after:', JSON.stringify(state.enemyBoard));
         }
         case'attack':{
             const attacker=state.enemyBoard.find(c=>c.uid===action.attackerUid);
