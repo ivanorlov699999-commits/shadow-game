@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
- html { width: 100%; }
+ html { width: 100%; overflow-x: hidden; }
  *, *::before, *::after {
     box-sizing: border-box;
 }
@@ -335,14 +335,20 @@ body {
   .hidden { display: none !important; }
     /* Прокрутка для мобильных */
  @media (max-width: 768px) {
-     body {
+      body {
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
+        margin: 0;                 /* ← добавить на всякий случай */
+        padding: 0;
     }
-    .main-container {
+     .main-container {
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         max-height: 100vh;
+        margin: 0 auto;            /* ← добавить явное центрирование */
+        width: 100%;               /* ← убедиться, что ширина 100% */
+        max-width: 1200px;         /* ← если нужно ограничение */
+        display: block;            /* ← явно блок */
     }
    /* Сдвиг пламени – левая статуя влево, правая вправо */
 .statue-container.left .statue-torch::after,
