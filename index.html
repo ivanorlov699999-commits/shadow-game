@@ -643,7 +643,8 @@ function render(){
     
     const e=document.getElementById('enemyPortrait');
     e.classList.toggle('targetable',!!state.selectedAttacker&&!state.enemyBoard.some(c=>c.taunt));
-    
+
+     document.getElementById('enemyBoard').innerHTML=state.enemyBoard.map(c=>cardHTML(c,true,false)).join('');
       document.getElementById('playerBoard').innerHTML=state.playerBoard.map(c=>cardHTML(c,false,false)).join('');
     if (state.playerBoard.length >= 10) unlock('board_full');
     document.getElementById('hand').innerHTML=state.hand.map(c=>cardHTML(c,false,true)).join('');
