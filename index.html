@@ -116,6 +116,22 @@
     box-shadow: inset 0 0 100px rgba(0,0,0,1), 0 0 60px rgba(0,0,0,1), 0 0 30px rgba(20, 80, 200, 0.2);
     transform: rotateX(15deg); border: 8px solid #111318;
   }
+/* Круговое синее пламя на арене */
+.arena-fire {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0, 100, 255, 0.3) 60%, rgba(0, 50, 200, 0.1) 80%, transparent 100%);
+    animation: fireGlow 2s infinite alternate ease-in-out;
+}
+@keyframes fireGlow {
+    0% { opacity: 0.6; transform: scale(1); }
+    100% { opacity: 1; transform: scale(1.05); }
+}
   .main-container {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     width: 100%; max-width: 1200px; margin: 0 auto; padding: 5px; position: relative; z-index: 1;
@@ -165,7 +181,23 @@
   /* ИГРОВОЕ ПОЛЕ */
   .board { width: 100%; flex: 1; display: flex; flex-direction: column; justify-content: space-between; max-height: 80vh; }
   .row { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; min-height: 80px; align-items: center; padding: 4px; }
-  .portrait-area { display: flex; align-items: center; justify-content: center; margin: 2px 0; position: relative; }
+  .portrait-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    margin: 2px 0;
+    position: relative;
+}
+.hero-stats {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    line-height: 1.4;
+}
+.hp-row, .mana-row, .armor-row {
+    white-space: nowrap;
+}
   .hero-portrait {
     width: 60px; height: 60px; border-radius: 50%; background: #1a1226; border: 3px solid #5a3aff;
     display: flex; align-items: center; justify-content: center; font-size: 30px;
@@ -280,6 +312,23 @@
     right: -100000px !important;
     transform: none !important;
 }
+      .timer-dots {
+    display: inline-flex;
+    gap: 2px;
+    margin-left: 8px;
+}
+.timer-dot {
+    width: 8px;
+    height: 8px;
+    background: #3399ff;
+    border-radius: 50%;
+    box-shadow: 0 0 5px #3399ff;
+    transition: opacity 0.3s;
+}
+.timer-dot.dim {
+    opacity: 0.15;
+    box-shadow: none;
+}
 </style>
 <base target="_blank">
 </head>
@@ -304,6 +353,7 @@
 </div>
 <div class="game-bg" id="bgGame" style="opacity:0;">
   <div class="arena-3d" id="arenaFloor"></div>
+  <div class="arena-fire"></div>
 </div>
 <!-- ГЛАВНОЕ МЕНЮ -->
 <div class="main-container" id="mainMenu">
@@ -337,17 +387,27 @@
 <!-- ИГРОВОЕ ПОЛЕ -->
 <div class="main-container hidden" id="game">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
-  <div class="hud" id="hud">
-    <div style="display:flex;"><div>Враг: <span class="hp" id="enemyHp">30</span></div></div>
-    <div>Ход: <span id="turnNum">1</span> | <span class="timer-text" id="timerText">20</span></div>
-    <div style="display:flex;"><div>Ты: <span class="hp" id="playerHp">30</span> <span class="armor" id="playerArmor"></span> | <span class="mana" id="mana">2/2</span></div></div>
+    <div style="display:flex;"><div>Враг: <span class="hp"><span style="color:red;">♥</span> <span id="enemyHp">30</span></span></div></div>
+    <div>Ход: <span id="turnNum">1</span> <div class="timer-dots" id="timerDots"></div></div>
+    <div style="display:flex;"><div>Ты: <span class="hp"><span style="color:red;">♥</span> <span id="playerHp">30</span></span> <span class="armor" id="playerArmor"></span> | <span class="mana" id="mana">2/2</span></div></div>
   </div>
-  <div class="portrait-area"><div class="hero-portrait enemy" id="enemyPortrait">👹</div></div>
+  <div class="portrait-area">
+    <div class="hero-portrait enemy" id="enemyPortrait">👹</div>
+    <div class="hero-stats">
+        <div class="hp-row"><span style="color:red;">♥</span> <span id="enemyHp">30</span></div>
+    </div>
   <div class="board">
     <div class="row enemy-row" id="enemyBoard"></div>
     <div class="row player-row" id="playerBoard"></div>
   </div>
-  <div class="portrait-area"><div class="hero-portrait" id="playerPortrait">🧙‍♀️</div></div>
+  <div class="portrait-area">
+    <div class="hero-stats">
+        <div class="hp-row"><span style="color:red;">♥</span> <span id="playerHp">30</span></div>
+        <div class="mana-row">★ <span id="mana">2/2</span></div>
+        <div class="armor-row">🛡 <span id="playerArmor"></span></div>
+    </div>
+    <div class="hero-portrait" id="playerPortrait">🧙‍♀️</div>
+</div>
   <div class="row" id="hand" style="min-height:auto; padding:2px;"></div>
   <div class="controls">
     <button class="btn" id="heroPowerBtn" onclick="useHeroPower()" style="font-size:10px; padding:5px 10px;">Способность</button>
@@ -1102,10 +1162,29 @@ function setMenuMode(m){
     renderMenu();
 }
 function startTimer(){
-    clearInterval(turnTimer); timeLeft=20; document.getElementById('timerText').textContent=timeLeft;
-    stats.matchKillsThisTurn = 0;
-    if(!state.playerTurn||state.gameOver)return;
-    turnTimer=setInterval(()=>{ timeLeft--; document.getElementById('timerText').textContent=timeLeft; if(timeLeft<=0){ clearInterval(turnTimer); endTurn(); } },1000);
+    clearInterval(turnTimer);
+    timeLeft = 20;
+    const dotsContainer = document.getElementById('timerDots');
+    if (!dotsContainer) return;
+    // Создаём 20 точек
+    dotsContainer.innerHTML = '';
+    for (let i = 0; i < 20; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'timer-dot';
+        dotsContainer.appendChild(dot);
+    }
+    // Каждую секунду гасим одну точку
+    turnTimer = setInterval(() => {
+        const dots = document.querySelectorAll('.timer-dot');
+        if (timeLeft > 0 && dots.length >= timeLeft) {
+            dots[20 - timeLeft].classList.add('dim');
+        }
+        timeLeft--;
+        if (timeLeft <= 0) {
+            clearInterval(turnTimer);
+            endTurn();
+        }
+    }, 1000);
 }
 function startGame(t,m,h){
     playSound('click'); clearInterval(turnTimer); clearTimeout(enemyTurnTimeout); actionLock=false;
