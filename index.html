@@ -327,7 +327,40 @@
 .timer-dot.dim {
     opacity: 0.15;
     box-shadow: none;
-}      
+} 
+.circular-fire {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(to right, #FF6347, #FD6C6C, #FFED5C); /* Основной цвет пламени */
+  animation: flame-animation 2s infinite;
+}
+
+.circular-fire::before,
+.circular-fire::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(to right, #FFED73, #FFBB78, #FF8E73); /* Цвета пламени */
+  transform: skew(-20deg); /* Наклон для имитации формы пламени */
+  animation-delay: calc(-1s + 0.1s * (random() / 10)); /* Случайная задержка для естественности */
+}
+
+@keyframes flame-animation {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
 </style>
 <base target="_blank">
 </head>
