@@ -27,9 +27,9 @@ body {
     font-family: 'Segoe UI', system-ui, sans-serif;
     background-color: #050308; color: #e0d8f0; 
     min-height: 100vh; width: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    overflow-x: hidden; overflow-y: auto; position: relative;
-    box-sizing: border-box;          /* ← добавить */
+    margin: 0; padding: 0;
+    overflow-x: hidden; overflow-y: auto; 
+    position: relative;
 }
   /* ФОНЫ И СТАТУИ */
   .menu-bg {
@@ -157,8 +157,13 @@ body {
     }
 }
   .main-container {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 100%; max-width: 1200px; margin: 0; padding: 5px; position: relative; z-index: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;           /* теперь точно центрирует */
+    padding: 5px;
+    display: block;           /* явно блочный */
+    position: relative; 
+    z-index: 1;
 }
   #soundToggle {
     position: absolute; top: 10px; right: 10px; z-index: 100;
@@ -313,14 +318,14 @@ body {
   .hidden { display: none !important; }
     /* Прокрутка для мобильных */
  @media (max-width: 768px) {
-    body {
+     body {
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
     }
     .main-container {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      max-height: 100vh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        max-height: 100vh;
     }
    /* Сдвиг пламени – левая статуя влево, правая вправо */
 .statue-container.left .statue-torch::after,
