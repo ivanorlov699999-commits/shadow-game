@@ -471,6 +471,10 @@ function loadRating() {
 function saveRating() {
     localStorage.setItem('shadowRating', rating.toString());
 }
+function updateRatingDisplay() {
+    var el = document.getElementById('ratingDisplay');
+    if (el) el.textContent = rating;
+}
 loadRating();
 function addHistory(msg) {
     actionHistory.unshift(msg);
@@ -883,6 +887,7 @@ function endGame(w){
     document.getElementById('endScreen').classList.remove('hidden'); document.getElementById('endText').textContent=w?'Ты победил.':'Ты пал.';
     document.getElementById('endTurn').disabled=true;
     saveRating();
+    updateRatingDisplay();
 }
 function showScreen(id){
     ['mainMenu','game','matchmakingScreen','shopScreen','deckBuilderScreen','achievementScreen'].forEach(i=>document.getElementById(i).classList.add('hidden'));
@@ -944,10 +949,13 @@ function backToMenu(){
         rating -= 20;
         if (rating < 0) rating = 0;
         saveRating();
+        updateRatingDisplay();
     }
     if(state.isPvP&&ws&&ws.readyState===1)ws.send(JSON.stringify({type:'game_over',winner:state.myId===1?2:1}));
     state.gameOver=true; clearInterval(turnTimer); clearTimeout(enemyTurnTimeout);
-    if(ws){ws.close();ws=null;} showScreen('mainMenu');
+    if(ws){ws.close();ws=null;} 
+    updateRatingDisplay();
+    showScreen('mainMenu');
 }
 function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu'); }
 function showShop(){ showScreen('shopScreen'); }
