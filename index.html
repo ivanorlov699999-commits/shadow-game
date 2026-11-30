@@ -533,10 +533,9 @@ function applyOpponentAction(action){
     console.log('applyOpponentAction called with action:', action);
     console.log('enemyBoard before:', JSON.stringify(state.enemyBoard));
     switch(action.type){
-         case'playCard':{
+        case'playCard':{
             const card={...CARD_POOL.find(c=>c.id===action.cardId)}; card.uid=Math.random(); card.canAttack=false;
-            state.enemyBoard.push(card); log(`Противник призвал: ${card.name}`); render(); break;
-            console.log('enemyBoard after:', JSON.stringify(state.enemyBoard));
+            state.enemyBoard.push(card); log(`Противник призвал: ${card.name}`); break;
         }
         case'attack':{
             const attacker=state.enemyBoard.find(c=>c.uid===action.attackerUid);
@@ -547,14 +546,22 @@ function applyOpponentAction(action){
                 log(`${attacker.name} атакует ${target.name} на ${dmg} урона!`);
                 showDamageAnimation('playerBoard',target.uid,dmg,true); showDamageAnimation('enemyBoard',attacker.uid,dmg2,true);
                 stats.matchDamageReceived += dmg;stats.totalDamageReceived += dmg;
-                 if(target.hp<=0) { triggerDeath(target,state.enemyBoard); stats.matchLostAny = true; }
+                if(target.hp<=0) { triggerDeath(target,state.enemyBoard); stats.matchLostAny = true; }
                 if(attacker.hp<=0) { triggerDeath(attacker,state.playerBoard); stats.matchLostAny = true; }
-                state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0); render();
+                state.playerBoard=state.playerBoard.filter(c=>c.hp>0); state.enemyBoard=state.enemyBoard.filter(c=>c.hp>0);
             } break;
         }
         case'attackHero':{
             const atk=state.enemyBoard.find(c=>c.uid===action.attackerUid);
-            if(atk){ const dmg=atk.atk; damagePlayer(dmg);stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg; log(`${atk.name} атакует героя на ${dmg} урона!`); showHeroDamageAnimation(true,dmg); atk.canAttack=false; render(); if(state.playerHp<=0)endGame(false); } break;
+            if(atk){ 
+                const dmg=atk.atk; 
+                damagePlayer(dmg);
+                stats.matchDamageReceived += dmg; stats.totalDamageReceived += dmg; 
+                log(`${atk.name} атакует героя на ${dmg} урона!`); 
+                showHeroDamageAnimation(true,dmg); 
+                atk.canAttack=false; 
+                if(state.playerHp<=0)endGame(false); 
+            } break;
         }
         case'heroPower':{
             const p=state.enemyHero;
@@ -563,13 +570,14 @@ function applyOpponentAction(action){
             else if(p.power==='armor'){ state.enemyArmor=(state.enemyArmor||0)+p.val; }
             else if(p.power==='buff'&&state.enemyBoard.length>0){ state.enemyBoard[0].atk+=p.val; log(`Противник усиливает существо!`); }
             else if(p.power==='summon'){ state.enemyBoard.push({name:'Скелет',cost:0,atk:1,hp:1,art:'🦴',taunt:false,death:null,uid:Math.random(),canAttack:false}); log('Противник призывает скелета!'); }
-            render(); break;
+            break;
         }
         case'endTurn':{
             state.playerTurn=true; state.turn++; state.maxMana=Math.min(10,state.maxMana+1); state.mana=state.maxMana; state.heroPowerUsed=false;
-            state.playerBoard.forEach(c=>c.canAttack=true); drawCard('player'); render(); log('Твой ход!'); startTimer(); break;
+            state.playerBoard.forEach(c=>c.canAttack=true); drawCard('player'); log('Твой ход!'); startTimer(); break;
         }
     }
+    render(); // ЕДИНСТВЕННЫЙ ВЫЗОВ – в конце
 }
 // ========== ЛОГИКА ==========
 function showDamageAnimation(boardId,uid,amount,isDamage){
