@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Тени Забытых — PvP</title>
 <style>
+ html { width: 100%; }
 .history {
     width: 100%;
     max-height: 22px; /* показываем одну строку */
@@ -22,11 +23,13 @@
     overflow-y: auto;
 }
   
-  body {
+ body {
     font-family: 'Segoe UI', system-ui, sans-serif;
     background-color: #050308; color: #e0d8f0; 
-    min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; position: relative;
-  }
+    min-height: 100vh; width: 100%;               /* ← добавить */
+    display: flex; flex-direction: column; align-items: center; /* ← добавить align-items: center */
+    overflow: hidden; position: relative;
+}
   /* ФОНЫ И СТАТУИ */
   .menu-bg {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -2;
