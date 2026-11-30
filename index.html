@@ -388,6 +388,12 @@ function initAudio(){
         if(audioCtx.state==='suspended')audioCtx.resume();
         document.getElementById('audioPrompt').style.display='none';
         isSoundOn=true; document.getElementById('soundToggle').textContent='🔊'; document.getElementById('soundToggle').style.background='rgba(90,58,255,0.8)';
+    // Запуск музыки после активации звука
+    if (state.mode && !state.gameOver) {
+        startMusic('battle');
+    } else {
+        startMusic('menu');
+    }
     },{once:true});
 }
 function playNote(f, d, v = 0.10, isBass = false) {
@@ -418,6 +424,7 @@ function switchMusic(type) {
 }
     function startMusic(type = 'menu') {
     if (!audioCtx || !isSoundOn || isMusicPlaying) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     musicType = type;
     isMusicPlaying = true;
     // Здесь можно определить мелодии (menuMelody и battleMelody)
@@ -444,7 +451,7 @@ document.getElementById('soundToggle').addEventListener('click', function(e){
     if (!isSoundOn) {
         stopMusic();
     } else {
-        if (state.gameMode && !state.gameOver) {
+        if (state.mode && !state.gameOver) {
             startMusic('battle');
         } else {
             startMusic('menu');
