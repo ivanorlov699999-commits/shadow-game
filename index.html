@@ -822,6 +822,7 @@ function handleServerMessage(data){
     }
 }
 function sendAction(action){ if(ws&&ws.readyState===1)ws.send(JSON.stringify({type:'player_action',action})); }
+     if (window.resetChat) window.resetChat();
 function startPvPGame(firstTurn,deck,opponentDeck){
     state.mode='pvp'; state.playerTurn=firstTurn; state.turn=1; state.mana=firstTurn?3:2; state.maxMana=firstTurn?3:2;
     state.playerHp=30; state.enemyHp=30; state.playerArmor=0; state.playerBoard=[]; state.enemyBoard=[];
@@ -1274,6 +1275,7 @@ function startTimer(){
 }
 function startGame(t,m,h){
     playSound('click'); clearInterval(turnTimer); clearTimeout(enemyTurnTimeout); actionLock=false;
+     if (window.resetChat) window.resetChat();
     
     // Если это Сетевая игра — показываем экран загрузки и подключаемся
     if(m==='pvp'&&!t){ 
@@ -1378,59 +1380,83 @@ document.getElementById('endTurn').onclick=endTurn;
 const chatInput = document.getElementById('chatInput');
 const chatSend = document.getElementById('chatSend');
 const chatMessages = document.getElementById('chatMessages');
-// ========== ПЕРЕКЛЮЧАТЕЛЬ ЧАТА + УВЕДОМЛЕНИЯ ==========
-let unreadCount = 0;
-const chatToggleBtn = document.getElementById('chatToggleBtn');
-const chatContainer = document.getElementById('chatContainer');
-const chatBadge = document.getElementById('chatBadge');
+// ========== ЧАТ + УВЕДОМЛЕНИЯ (финальная версия) ==========
+// ВАЖНО: блок должен идти ПОСЛЕ объявления chatInput, chatSend, chatMessages.
+// Инициализация защищена от повторного выполнения.
 
-// Функция обновления бейджа
-function updateBadge(count) {
-    chatBadge.textContent = count > 9 ? '9+' : count;
-    chatBadge.style.display = count > 0 ? 'flex' : 'none';
-}
+if (!window._chatInited) {
+    window._chatInited = true;
 
-// При клике на кнопку
-chatToggleBtn.addEventListener('click', function() {
-    chatContainer.classList.toggle('hidden');
-    if (chatContainer.classList.contains('hidden')) {
-        chatToggleBtn.innerHTML = '💬 Чат <span class="chat-badge" id="chatBadge">' + unreadCount + '</span>';
-        // Текст кнопки вернётся к исходному (с бейджем, если есть непрочитанные)
-    } else {
-        chatToggleBtn.innerHTML = '✕ Закрыть';
-        // Когда чат открыт – сбрасываем счётчик и прячем бейдж
+    let unreadCount = 0;
+
+    // Кнопка и контейнер
+    const chatToggleBtn = document.getElementById('chatToggleBtn');
+    const chatContainer = document.getElementById('chatContainer');
+    const chatInput     = document.getElementById('chatInput');
+    const chatSend      = document.getElementById('chatSend');
+    const chatMessages  = document.getElementById('chatMessages');
+
+    // Обновление бейджа – всегда ищет элемент заново
+    function updateBadge(count) {
+        const badge = document.getElementById('chatBadge');
+        if (!badge) return;
+        badge.textContent = count > 9 ? '9+' : count;
+        badge.style.display = count > 0 ? 'flex' : 'none';
+    }
+
+    // Сброс чата между матчами
+    window.resetChat = function resetChat() {
         unreadCount = 0;
-        updateBadge(0);
-        chatInput.focus();
-    }
-});
-
-function addChatMessage(sender, text) {
-    const div = document.createElement('div');
-    div.textContent = sender + ': ' + text;
-    chatMessages.appendChild(div);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    
-    // Уведомление: если сообщение от соперника и чат скрыт
-    if (sender === 'Соперник' && chatContainer.classList.contains('hidden')) {
-        unreadCount++;
-        updateBadge(unreadCount);
-        // Восстанавливаем кнопку с бейджем (если она сейчас в режиме "Чат")
-        if (chatToggleBtn.textContent.startsWith('💬')) {
-            chatToggleBtn.innerHTML = '💬 Чат <span class="chat-badge" id="chatBadge">' + unreadCount + '</span>';
+        if (chatMessages) chatMessages.innerHTML = '';
+        if (chatToggleBtn) {
+            chatToggleBtn.innerHTML = '💬 Чат <span class="chat-badge" id="chatBadge"></span>';
+            updateBadge(0);
         }
-    }
-}
+    };
 
-chatSend.onclick = function() {
-    const text = chatInput.value.trim();
-    if (!text || !state.isPvP || !ws || ws.readyState !== 1) return;
-    ws.send(JSON.stringify({ type: 'chat', text: text }));
-    addChatMessage('Вы', text);
-    unlock('chat_message');
-    chatInput.value = '';
-};
-chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
+    // Переключение видимости чата
+    chatToggleBtn.onclick = null; // на случай старого обработчика
+    chatToggleBtn.addEventListener('click', function () {
+        const isHidden = chatContainer.classList.toggle('hidden');
+        if (isHidden) {
+            // Чат закрыли – восстанавливаем кнопку с бейджем
+            this.innerHTML = '💬 Чат <span class="chat-badge" id="chatBadge"></span>';
+            updateBadge(unreadCount);
+        } else {
+            // Чат открыли – сбрасываем счётчик
+            this.innerHTML = '✕ Закрыть';
+            unreadCount = 0;
+            chatInput.focus();
+        }
+    });
+
+    // Добавление сообщения
+    window.addChatMessage = function addChatMessage(sender, text) {
+        const div = document.createElement('div');
+        div.textContent = sender + ': ' + text;
+        chatMessages.appendChild(div);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        if (sender === 'Соперник' && chatContainer.classList.contains('hidden')) {
+            unreadCount++;
+            updateBadge(unreadCount);
+        }
+    };
+
+    // Отправка сообщения
+    chatSend.onclick = function () {
+        const text = chatInput.value.trim();
+        if (!text || !state.isPvP || !ws || ws.readyState !== 1) return;
+        wsSend({ type: 'chat', text: text });
+        addChatMessage('Вы', text);
+        unlock('chat_message');
+        chatInput.value = '';
+    };
+
+    chatInput.onkeydown = function (e) {
+        if (e.key === 'Enter') chatSend.click();
+    };
+}
 document.getElementById('ratingDisplay').textContent = rating;
 // Скрыть рейтинг при старте, если активен режим PvE
 var ratingBlock = document.getElementById('ratingBlock');
