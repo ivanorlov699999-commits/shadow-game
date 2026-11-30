@@ -865,20 +865,18 @@ function endGame(w){
       if (stats.currentWinStreak > stats.bestWinStreak) stats.bestWinStreak = stats.currentWinStreak;
       if (state.isPvP) stats.pvpWins++; else stats.pveWins++;
       if (state.playerHero) stats.heroWins[state.playerHero.name.toLowerCase()] = (stats.heroWins[state.playerHero.name.toLowerCase()] || 0) + 1;
-      // проверка win_with_1hp и win_no_damage
       if (state.playerHp === 1) unlock('win_with_1hp');
       if (state.matchDamageReceived === 0) unlock('win_no_damage');
       if (!state.matchLostAny) unlock('win_no_losses');
-     // Рейтинг (только в режиме "Рейтинг")
-      if (state.mode === 'pvp') {
-         rating += 20;
-      }
+      if (state.mode === 'pvp') rating += 20;
     } else {
-     if (state.mode === 'pvp') {
+      stats.totalLosses++;
+      stats.currentWinStreak = 0;
+      if (state.mode === 'pvp') {
          rating -= 20;
          if (rating < 0) rating = 0;
       }
-    }  
+    } // ← вот эта скобка была пропущена
     stats.gamesPlayed++;
     saveStats();
     checkAchievements();
@@ -890,7 +888,8 @@ function endGame(w){
     document.getElementById('endTurn').disabled=true;
     saveRating();
     updateRatingDisplay();
-}
+} // ← закрытие endGame
+    
 function showScreen(id){
     ['mainMenu','game','matchmakingScreen','shopScreen','deckBuilderScreen','achievementScreen'].forEach(i=>document.getElementById(i).classList.add('hidden'));
     document.getElementById(id).classList.remove('hidden');
