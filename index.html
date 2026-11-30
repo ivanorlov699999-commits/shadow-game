@@ -876,7 +876,7 @@ function endGame(w){
     } else {
       stats.totalLosses++;
       stats.currentWinStreak = 0;
-     if (state.mode === 'pvp') {
+      if (state.mode === 'pvp') {
          rating -= 20;
          if (rating < 0) rating = 0;
       }
@@ -1058,9 +1058,15 @@ chatSend.onclick = function() {
 };
 chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
 document.getElementById('ratingDisplay').textContent = rating;
-// Скрыть рейтинг при старте (режим PvE по умолчанию)
+// Скрыть рейтинг при старте, если активен режим PvE
 var ratingBlock = document.getElementById('ratingBlock');
-if (ratingBlock) ratingBlock.classList.add('hidden');
+if (ratingBlock) {
+    if (menuMode !== 'pvp') {
+        ratingBlock.classList.add('hidden');
+    } else {
+        ratingBlock.classList.remove('hidden');
+    }
+}
 initAudio(); renderMenu();
  // Сворачивание/разворачивание истории
 function toggleHistory() {
