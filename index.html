@@ -471,20 +471,20 @@ function switchMusic(type) {
     stopMusic();
     startMusic(type);
 }
-    function startMusic(type = 'menu') {
+   function startMusic(type = 'menu') {
     if (!audioCtx || !isSoundOn || isMusicPlaying) return;
     if (audioCtx.state === 'suspended') audioCtx.resume();
     musicType = type;
     isMusicPlaying = true;
-    // Здесь можно определить мелодии (menuMelody и battleMelody)
     const melody = (type === 'menu') ? menuMelody : battleMelody;
     if (!melody || melody.length === 0) return;
     let index = 0;
-    const interval = (type === 'menu') ? 150 : 150;
+    const interval = (type === 'menu') ? 200 : 130;          // ← изменено
+    const volume = (type === 'battle') ? 0.10 : 0.08;        // ← добавлено
     musicTimer = setInterval(() => {
         if (!isMusicPlaying) { stopMusic(); return; }
         const note = melody[index % melody.length];
-        playNote(note.note, note.dur, 0.08, note.dur >= 0.25);
+        playNote(note.note, note.dur, volume, note.dur >= 0.25);  // ← volume
         index++;
     }, interval);
 }
