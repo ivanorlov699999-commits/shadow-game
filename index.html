@@ -394,18 +394,6 @@ function playNote(f, d, v = 0.10, isBass = false) {
     }
 }
     function startMusic(type = 'menu') {
-    if (!audioCtx || !isSoundOn || isMusicPlaying) return;
-    musicType = type;
-    isMusicPlaying = true;
-    const melody = (type === 'menu') ? menuMelody : battleMelody;
-    let index = 0;
-    const interval = (type === 'menu') ? 350 : 250; // меню медленнее
-    musicTimer = setInterval(() => {
-        if (!isMusicPlaying || state.gameOver) { stopMusic(); return; }
-        const note = melody[index % melody.length];
-        playNote(note.note, note.dur, 0.08, false);
-        index++;
-    }, interval);
 }
 function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
@@ -430,40 +418,21 @@ function playSound(t){
     if(!audioCtx||!isSoundOn)return;
     if(t==='click')playNote(400,0.1,0.08); else if(t==='draw')playNote(800,0.1,0.06); else if(t==='play')playNote(150,0.2,0.12); else if(t==='hit')playNote(80,0.2,0.15);
 }
-document.getElementById('soundToggle').addEventListener('click',function(e){
+document.getElementById('soundToggle').addEventListener('click', function(e){
+    e.stopPropagation();
     if (!audioCtx) initAudio();
-isSoundOn = !isSoundOn;
-this.textContent = isSoundOn ? '🔊' : '🔇';
-if (!isSoundOn) {
-    stopMusic();
-} else {
-    // Восстановить текущий тип музыки
-    if (state.gameMode && !state.gameOver) {
-        startMusic('battle');
+    isSoundOn = !isSoundOn;
+    this.textContent = isSoundOn ? '🔊' : '🔇';
+    if (!isSoundOn) {
+        stopMusic();
     } else {
-        startMusic('menu');
+        if (state.gameMode && !state.gameOver) {
+            startMusic('battle');
+        } else {
+            startMusic('menu');
+        }
     }
-}
-if (isSoundOn && audioCtx.state === 'suspended') audioCtx.resume();
-    e.stopPropagation(); if(!audioCtx)initAudio();
-    // Мелодия для меню (спокойная)
-menuMelody = [
-    { note: 523.25, dur: 0.25 }, { note: 659.25, dur: 0.25 }, { note: 783.99, dur: 0.25 },
-    { note: 659.25, dur: 0.25 }, { note: 523.25, dur: 0.25 }, { note: 587.33, dur: 0.25 },
-    { note: 739.99, dur: 0.25 }, { note: 880.00, dur: 0.25 },
-    { note: 659.25, dur: 0.25 }, { note: 523.25, dur: 0.25 }, { note: 587.33, dur: 0.5 },
-    { note: 554.37, dur: 0.25 }, { note: 622.25, dur: 0.25 }, { note: 831.58, dur: 0.5 }
-];
-// Мелодия для боя (более весёлая)
-battleMelody = [
-    { note: 523.25, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
-    { note: 659.25, dur: 0.2 }, { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.2 },
-    { note: 739.99, dur: 0.2 }, { note: 880.00, dur: 0.2 },
-    { note: 523.25, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
-    { note: 659.25, dur: 0.2 }, { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.4 },
-    { note: 554.37, dur: 0.2 }, { note: 622.25, dur: 0.2 }, { note: 831.58, dur: 0.4 }
-];
- isSoundOn=!isSoundOn; this.textContent=isSoundOn?'🔊':'🔇'; if(isSoundOn&&audioCtx.state==='suspended')audioCtx.resume();
+    if (isSoundOn && audioCtx.state === 'suspended') audioCtx.resume();
 });
 // ========== ДАННЫЕ ==========
 const CARD_POOL=[{id:'worm',name:'Червь',cost:1,atk:1,hp:2,art:'🪱',desc:'',taunt:false,death:null},{id:'bat',name:'Мышь',cost:1,atk:2,hp:1,art:'🦇',desc:'',taunt:false,death:null},{id:'rat',name:'Крыса',cost:1,atk:1,hp:1,art:'🐀',desc:'Яд',taunt:false,poison:true,death:null},{id:'spirit',name:'Дух',cost:2,atk:3,hp:1,art:'👻',desc:'',taunt:false,death:null},{id:'golem',name:'Голем',cost:2,atk:2,hp:4,art:'🗿',desc:'Провокация',taunt:true,death:null},{id:'slime',name:'Слизь',cost:2,atk:1,hp:3,art:'🟢',desc:'Яд при смерти',taunt:false,death:'poison_all'},{id:'archer',name:'Лучник',cost:2,atk:2,hp:2,art:'🏹',desc:'',taunt:false,death:null},{id:'imp',name:'Бес',cost:2,atk:3,hp:2,art:'👺',desc:'',taunt:false,death:null},{id:'skeleton',name:'Скелет',cost:2,atk:2,hp:2,art:'💀',desc:'',taunt:false,death:null},{id:'knight',name:'Рыцарь',cost:3,atk:3,hp:4,art:'⚔️',desc:'',taunt:false,death:null},{id:'witch',name:'Ведьма',cost:3,atk:2,hp:4,art:'🧙‍♀️',desc:'',taunt:false,death:null},{id:'bomber',name:'Бомбардир',cost:3,atk:2,hp:3,art:'💣',desc:'3 урона при смерти',taunt:false,death:'damage_all_3'},{id:'serpent',name:'Змей',cost:3,atk:4,hp:3,art:'🐍',desc:'Яд',taunt:false,poison:true,death:null},{id:'priest',name:'Жрец',cost:3,atk:1,hp:5,art:'⛪',desc:'',taunt:false,death:null},{id:'ogre',name:'Огр',cost:3,atk:5,hp:2,art:'👹',desc:'',taunt:false,death:null},{id:'beast',name:'Зверь',cost:4,atk:5,hp:4,art:'🐗',desc:'',taunt:false,death:null},{id:'demon',name:'Демон',cost:4,atk:6,hp:2,art:'😈',desc:'',taunt:false,death:null},{id:'gargoyle',name:'Гаргулья',cost:4,atk:3,hp:5,art:'🗿',desc:'Провокация',taunt:true,death:null},{id:'elemental',name:'Элементаль',cost:4,atk:4,hp:4,art:'🔥',desc:'',taunt:false,death:null},{id:'ghoul',name:'Упырь',cost:4,atk:3,hp:3,art:'🧟',desc:'Яд',taunt:false,poison:true,death:null},{id:'titan',name:'Титан',cost:5,atk:6,hp:6,art:'💀',desc:'Провокация',taunt:true,death:null},{id:'litch',name:'Лич',cost:5,atk:4,hp:4,art:'🧟',desc:'3 урона при смерти',taunt:false,death:'damage_all_3'},{id:'hydra',name:'Гидра',cost:5,atk:5,hp:5,art:'🐉',desc:'',taunt:false,death:null},{id:'angel',name:'Ангел',cost:6,atk:5,hp:6,art:'👼',desc:'',taunt:false,death:null},{id:'dragon',name:'Дракон',cost:6,atk:8,hp:8,art:'🐉',desc:'',taunt:false,death:null},{id:'demon_lord',name:'Владыка',cost:7,atk:7,hp:7,art:'👿',desc:'',taunt:false,death:null},{id:'void',name:'Пустота',cost:7,atk:9,hp:9,art:'🌑',desc:'Провокация',taunt:true,death:null},{id:'deathwing',name:'Смертокрыл',cost:8,atk:10,hp:10,art:'🐲',desc:'Провокация',taunt:true,death:null},{id:'wisp',name:'Огонек',cost:0,atk:1,hp:1,art:'✨',desc:'',taunt:false,death:null},{id:'murloc',name:'Мурлок',cost:1,atk:1,hp:1,art:'🐟',desc:'',taunt:false,death:null},{id:'pirate',name:'Пират',cost:2,atk:3,hp:1,art:'🏴‍☠️',desc:'',taunt:false,death:null},{id:'ninja',name:'Ниндзя',cost:3,atk:4,hp:2,art:'🥷',desc:'',taunt:false,death:null},{id:'mech',name:'Мех',cost:4,atk:4,hp:5,art:'🤖',desc:'Провокация',taunt:true,death:null},{id:'alien',name:'Чужой',cost:5,atk:6,hp:3,art:'👽',desc:'Яд',taunt:false,poison:true,death:null},{id:'god',name:'Бог',cost:10,atk:12,hp:12,art:'🌟',desc:'Провокация',taunt:true,death:null}];
