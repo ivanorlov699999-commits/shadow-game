@@ -438,9 +438,9 @@ function switchMusic(type) {
     let index = 0;
     const interval = (type === 'menu') ? 250 : 250;
     musicTimer = setInterval(() => {
-        if (!isMusicPlaying || state.gameOver) { stopMusic(); return; }
+        if (!isMusicPlaying) { stopMusic(); return; }
         const note = melody[index % melody.length];
-        playNote(note.note, note.dur, 0.08, note.dur >= 0.3);
+        playNote(note.note, note.dur, 0.08, note.dur >= 0.25);
         index++;
     }, interval);
 }
@@ -971,7 +971,6 @@ function endGame(w){
     document.getElementById('endTurn').disabled=true;
     saveRating();
     updateRatingDisplay();
-    stopMusic();
 } // ← закрытие endGame
     
 function showScreen(id){
@@ -1152,7 +1151,6 @@ if (ratingBlock) {
     }
 }
 initAudio(); 
-startMusic('menu');
 renderMenu();
  // Сворачивание/разворачивание истории
 function toggleHistory() {
