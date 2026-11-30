@@ -578,10 +578,18 @@ function drawCard(w){
         if(state.hand.length>=15){ const b=state.deck.pop(); log(`Рука переполнена! ${b.name} сгорает.`); damagePlayer(2); if(state.playerHp<=0){endGame(false);return;} render(); return; }
         state.hand.push({...state.deck.pop(), uid:Math.random()}); playSound('draw');
     }else{
-        if(state.enemyDeck.length===0)return;
-        const c=state.enemyDeck.pop();
-        if(c.cost<=state.maxMana&&state.enemyBoard.length<10){ state.enemyBoard.push({...c, canAttack:false, justPlayed:true, uid:Math.random()}); log(`Враг призвал: ${c.name}`); }
-        else state.enemyDeck.unshift(c);
+         if(state.enemyDeck.length===0)return;
+        // Ищем первую карту, которую можно призвать
+        for(let i = 0; i < state.enemyDeck.length; i++) {
+            const candidate = state.enemyDeck[i];
+            if(candidate.cost <= state.maxMana && state.enemyBoard.length < 10) {
+                state.enemyDeck.splice(i, 1);
+                state.enemyBoard.push({...candidate, canAttack:false, justPlayed:true, uid:Math.random()});
+                log(`Враг призвал: ${candidate.name}`);
+                return;
+            }
+        }
+        // Если ни одна карта не подходит – ничего не делаем (враг пропускает призыв)
     }
 }
 function log(m){
