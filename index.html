@@ -222,6 +222,7 @@
     text-align: center;
   }
   .end h2 { font-size: 18px; margin-bottom: 15px; color: #b89aff; }
+   #ratingBlock.hidden { display: none !important; }
   .hidden { display: none !important; }
     /* Прокрутка для мобильных */
   @media (max-width: 768px) {
@@ -266,13 +267,13 @@
 <div class="main-container" id="mainMenu">
   <header><h1>ТЕНИ ЗАБЫТЫХ</h1></header>
   <div class="hs-menu">
-  <div style="margin-top:5px; text-align:center; color:#ffd76b; font-size:14px;">
+   <div id="ratingBlock" style="margin-top:5px; text-align:center; color:#ffd76b; font-size:14px;">
         Рейтинг: <span id="ratingDisplay">1000</span>
     </div>
-    <div class="mode-switch">
-      <div class="mode-btn active" id="btn-pve" onclick="setMenuMode('pve')">Против Бота</div>
-      <div class="mode-btn" id="btn-pvp" onclick="setMenuMode('pvp')">Сетевая Игра</div>
-    </div>
+   <div class="mode-switch">
+  <div class="mode-btn active" id="btn-pve" onclick="setMenuMode('pve')">Обычный</div>
+  <div class="mode-btn" id="btn-pvp" onclick="setMenuMode('pvp')">Рейтинг</div>
+</div>
     <div class="hero-showcase" id="heroShowcase"></div>
     <div class="menu-footer-btns">
       <button class="btn" style="background:linear-gradient(160deg,#6a3a3a,#4a2a2a);" onclick="startGame(true,'pve','shade')">Обучение</button>
@@ -868,15 +869,17 @@ function endGame(w){
       if (state.playerHp === 1) unlock('win_with_1hp');
       if (state.matchDamageReceived === 0) unlock('win_no_damage');
       if (!state.matchLostAny) unlock('win_no_losses');
-    // Рейтинг
-      rating += 10;
-      if (rating > 9999) rating = 9999; // необязательно, защита от переполнения
+     // Рейтинг (только в режиме "Рейтинг")
+      if (state.mode === 'pvp') {
+         rating += 20;
+      }
     } else {
       stats.totalLosses++;
       stats.currentWinStreak = 0;
-      rating -= 20;
-      if (rating < 0) rating = 0;
-    }
+     if (state.mode === 'pvp') {
+         rating -= 20;
+         if (rating < 0) rating = 0;
+      }
     stats.gamesPlayed++;
     saveStats();
     checkAchievements();
@@ -912,7 +915,21 @@ function selectHero(k){
     const slot=document.getElementById('slot-'+k);
     if(slot)slot.classList.add('selected');
 }
-function setMenuMode(m){ menuMode=m; document.getElementById('btn-pve').classList.toggle('active',m==='pve'); document.getElementById('btn-pvp').classList.toggle('active',m==='pvp'); renderMenu(); }
+function setMenuMode(m){
+    menuMode=m;
+    document.getElementById('btn-pve').classList.toggle('active',m==='pve');
+    document.getElementById('btn-pvp').classList.toggle('active',m==='pvp');
+    // Показывать/скрывать рейтинг в зависимости от режима
+    var block = document.getElementById('ratingBlock');
+    if (block) {
+        if (m === 'pvp') {
+            block.classList.remove('hidden');
+        } else {
+            block.classList.add('hidden');
+        }
+    }
+    renderMenu();
+}
 function startTimer(){
     clearInterval(turnTimer); timeLeft=20; document.getElementById('timerText').textContent=timeLeft;
     stats.matchKillsThisTurn = 0;
@@ -945,7 +962,7 @@ function startGame(t,m,h){
 }
 function backToMenu(){
     saveStats();
-    if (!state.gameOver) {
+    if (!state.gameOver && state.mode === 'pvp') {
         rating -= 20;
         if (rating < 0) rating = 0;
         saveRating();
@@ -1041,6 +1058,9 @@ chatSend.onclick = function() {
 };
 chatInput.onkeydown = function(e) { if (e.key === 'Enter') chatSend.click(); };
 document.getElementById('ratingDisplay').textContent = rating;
+// Скрыть рейтинг при старте (режим PvE по умолчанию)
+var ratingBlock = document.getElementById('ratingBlock');
+if (ratingBlock) ratingBlock.classList.add('hidden');
 initAudio(); renderMenu();
  // Сворачивание/разворачивание истории
 function toggleHistory() {
