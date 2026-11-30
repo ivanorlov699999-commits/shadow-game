@@ -365,25 +365,30 @@
 let audioCtx=null, isSoundOn=true, masterGainNode=null;
 let musicTimer=null, isMusicPlaying=false, musicType='menu'; // menu/battle
 let menuMelody=[], battleMelody=[];
-    menuMelody = [
-    { note: 523.25, dur: 0.25 }, { note: 659.25, dur: 0.25 }, { note: 783.99, dur: 0.25 },
-    { note: 659.25, dur: 0.25 }, { note: 523.25, dur: 0.25 }, { note: 587.33, dur: 0.25 },
-    { note: 739.99, dur: 0.25 }, { note: 880.00, dur: 0.25 },
-    { note: 659.25, dur: 0.25 }, { note: 523.25, dur: 0.25 }, { note: 587.33, dur: 0.5 },
-    { note: 554.37, dur: 0.25 }, { note: 622.25, dur: 0.25 }, { note: 831.58, dur: 0.5 }
+   menuMelody = [
+    { note: 261.63, dur: 0.2 }, { note: 329.63, dur: 0.2 }, { note: 392.00, dur: 0.2 },
+    { note: 329.63, dur: 0.2 }, { note: 261.63, dur: 0.2 }, { note: 293.66, dur: 0.2 },
+    { note: 349.23, dur: 0.2 }, { note: 440.00, dur: 0.2 },
+    { note: 329.63, dur: 0.2 }, { note: 261.63, dur: 0.2 }, { note: 293.66, dur: 0.4 },
+    { note: 277.18, dur: 0.2 }, { note: 311.13, dur: 0.2 }, { note: 415.30, dur: 0.4 },
+    // басовая вставка
+    { note: 130.81, dur: 0.4 }, { note: 130.81, dur: 0.2 }, { note: 164.81, dur: 0.2 },
+    { note: 196.00, dur: 0.4 }, { note: 196.00, dur: 0.2 }, { note: 246.94, dur: 0.2 }
 ];
 battleMelody = [
-    { note: 523.25, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
-    { note: 659.25, dur: 0.2 }, { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.2 },
-    { note: 739.99, dur: 0.2 }, { note: 880.00, dur: 0.2 },
-    { note: 523.25, dur: 0.2 }, { note: 659.25, dur: 0.2 }, { note: 783.99, dur: 0.2 },
-    { note: 659.25, dur: 0.2 }, { note: 523.25, dur: 0.2 }, { note: 587.33, dur: 0.4 },
-    { note: 554.37, dur: 0.2 }, { note: 622.25, dur: 0.2 }, { note: 831.58, dur: 0.4 }
+    { note: 523.25, dur: 0.15 }, { note: 659.25, dur: 0.15 }, { note: 783.99, dur: 0.15 },
+    { note: 659.25, dur: 0.15 }, { note: 523.25, dur: 0.15 }, { note: 587.33, dur: 0.15 },
+    { note: 739.99, dur: 0.15 }, { note: 880.00, dur: 0.15 },
+    { note: 659.25, dur: 0.15 }, { note: 523.25, dur: 0.15 }, { note: 587.33, dur: 0.3 },
+    { note: 554.37, dur: 0.15 }, { note: 622.25, dur: 0.15 }, { note: 831.58, dur: 0.3 },
+    // бас
+    { note: 261.63, dur: 0.3 }, { note: 261.63, dur: 0.15 }, { note: 329.63, dur: 0.15 },
+    { note: 392.00, dur: 0.3 }, { note: 392.00, dur: 0.15 }, { note: 493.88, dur: 0.15 }
 ];
 function initAudio(){
     if(audioCtx)return;
     audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    masterGainNode=audioCtx.createGain(); masterGainNode.gain.value=0.15; masterGainNode.connect(audioCtx.destination);
+    masterGainNode=audioCtx.createGain(); masterGainNode.gain.value=1.0; masterGainNode.connect(audioCtx.destination);
     document.getElementById('audioPrompt').addEventListener('click',()=>{
         if(audioCtx.state==='suspended')audioCtx.resume();
         document.getElementById('audioPrompt').style.display='none';
@@ -431,11 +436,11 @@ function switchMusic(type) {
     const melody = (type === 'menu') ? menuMelody : battleMelody;
     if (!melody || melody.length === 0) return;
     let index = 0;
-    const interval = (type === 'menu') ? 350 : 250;
+    const interval = (type === 'menu') ? 250 : 250;
     musicTimer = setInterval(() => {
         if (!isMusicPlaying || state.gameOver) { stopMusic(); return; }
         const note = melody[index % melody.length];
-        playNote(note.note, note.dur, 0.08, false);
+        playNote(note.note, note.dur, 0.08, note.dur >= 0.3);
         index++;
     }, interval);
 }
@@ -966,6 +971,7 @@ function endGame(w){
     document.getElementById('endTurn').disabled=true;
     saveRating();
     updateRatingDisplay();
+    stopMusic();
 } // ← закрытие endGame
     
 function showScreen(id){
@@ -1050,6 +1056,7 @@ function backToMenu(){
     if(ws){ws.close();ws=null;} 
     updateRatingDisplay();
     showScreen('mainMenu');
+    switchMusic('menu');
 }
 function cancelMatchmaking(){ if(ws){ws.close();ws=null;} showScreen('mainMenu');switchMusic('menu'); }
 function showShop(){ showScreen('shopScreen'); }
