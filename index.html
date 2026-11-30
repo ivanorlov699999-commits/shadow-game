@@ -126,19 +126,20 @@ body {
 /* Круговое синее пламя на арене */
 .arena-fire {
     position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);  /* центрируем поверх арены */
+    width: 95vmin;                     /* такой же размер, как у .arena-3d */
+    height: 95vmin;
     pointer-events: none;
-    z-index: 0;  /* ← меняем z-index */
+    z-index: 1;                        /* поверх арены */
     background: transparent;
     box-shadow: 
         inset 0 0 50px rgba(0, 100, 255, 0.3),
         inset 0 0 100px rgba(0, 50, 200, 0.2),
         0 0 30px rgba(0, 100, 255, 0.3),
         0 0 60px rgba(0, 50, 200, 0.2);
-    border-radius: 50%;
+    border-radius: 50%;                /* круг */
     animation: fireGlow 2s infinite alternate ease-in-out;
 }
 
