@@ -393,8 +393,6 @@ function playNote(f, d, v = 0.10, isBass = false) {
         osc.stop(t + d + 0.05);
     }
 }
-    function startMusic(type = 'menu') {
-}
 function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     isMusicPlaying = false;
@@ -403,16 +401,21 @@ function switchMusic(type) {
     stopMusic();
     startMusic(type);
 }
-    if(!audioCtx||!isSoundOn)return;
-    const t=audioCtx.currentTime;
-    const carrier=audioCtx.createOscillator(), carrierGain=audioCtx.createGain();
-    const modulator=audioCtx.createOscillator(), modGain=audioCtx.createGain();
-    carrier.type=isBass?'triangle':'sine'; carrier.frequency.value=f;
-    modulator.type='square'; modulator.frequency.value=f*(isBass?2:3); modGain.gain.value=f*(isBass?1:2);
-    modulator.connect(modGain); modGain.connect(carrier.frequency);
-    carrierGain.gain.setValueAtTime(0,t); carrierGain.gain.linearRampToValueAtTime(v,t+0.02); carrierGain.gain.exponentialRampToValueAtTime(0.001,t+d);
-    carrier.connect(carrierGain); carrierGain.connect(masterGainNode);
-    carrier.start(t); modulator.start(t); carrier.stop(t+d+0.1); modulator.stop(t+d+0.1);
+    function startMusic(type = 'menu') {
+    if (!audioCtx || !isSoundOn || isMusicPlaying) return;
+    musicType = type;
+    isMusicPlaying = true;
+    // Здесь можно определить мелодии (menuMelody и battleMelody)
+    const melody = (type === 'menu') ? menuMelody : battleMelody;
+    if (!melody || melody.length === 0) return;
+    let index = 0;
+    const interval = (type === 'menu') ? 350 : 250;
+    musicTimer = setInterval(() => {
+        if (!isMusicPlaying || state.gameOver) { stopMusic(); return; }
+        const note = melody[index % melody.length];
+        playNote(note.note, note.dur, 0.08, false);
+        index++;
+    }, interval);
 }
 function playSound(t){
     if(!audioCtx||!isSoundOn)return;
@@ -1117,7 +1120,9 @@ if (ratingBlock) {
         ratingBlock.classList.remove('hidden');
     }
 }
-initAudio(); renderMenu();
+initAudio(); 
+startMusic('menu');
+renderMenu();
  // Сворачивание/разворачивание истории
 function toggleHistory() {
     const el = document.getElementById('history');
